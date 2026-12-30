@@ -1461,7 +1461,11 @@ function App() {
       <header>
         <div className="wrap">
           <a className="brand" href="#" onClick={reset}>
-            <img src="./icon.svg" alt="" />
+            <img
+              style={{ borderRadius: "22%" }}
+              src="./cao-v2-192.png"
+              alt=""
+            />
             AUAU<span>DESTROU</span>
           </a>
           <small>

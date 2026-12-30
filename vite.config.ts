@@ -3,8 +3,9 @@ export default {
   base: "./",
   plugins: [
     VitePWA({
+      manifestFilename: "manifest.json",
       registerType: "autoUpdate",
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"] },
+      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"] },
       manifest: {
         name: "AUAUDESTROU",
         short_name: "AUAUDESTROU",
@@ -15,9 +16,10 @@ export default {
         display: "standalone",
         start_url: "./",
         icons: [192, 512].map((n) => ({
-          src: "./" + n + ".png",
+          src: "./cao-v2-" + n + ".png",
           sizes: n + "x" + n,
           type: "image/png",
+          purpose: "any maskable",
         })),
       },
     }),

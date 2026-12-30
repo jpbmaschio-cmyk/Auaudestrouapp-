@@ -2,3 +2,5 @@
   Cache-Control: no-cache
 /*
   X-Content-Type-Options: nosniff
+/manifest.json
+  Cache-Control: no-cache
