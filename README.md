@@ -1,4 +1,4 @@
-# AUAUDESTROU 2.0 BETA
+# AUAUDESTROU 3.0 PREMIUM BETA
 
 PWA de demonstração para Porto Alegre, RS. A interface usa React, TypeScript, Vite e recursos locais. Executa em hospedagem estática HTTPS sem API, chaves, Supabase ou conta do ChatGPT.
 
@@ -41,7 +41,7 @@ data.ts define os modelos, cidade, dados iniciais e a interface Repository. Para
 - Para reproduzir os testes adicionais, após npm ci e npm run build instale os navegadores e dependências do Playwright com npx playwright install --with-deps chromium webkit. Rode npm test e npm run test:release. O segundo comando usa a porta 4193 e um perfil temporário para instalar e remover a PWA no Chromium. A configuração de janela independente é explícita no teste. A emulação de navegadores móveis não cobre a instalação em dispositivos físicos.
 - Consulte RELATORIO-1.2.md para o escopo e as limitações do teste.
 
-## Lançamento 2.0 BETA
+## Lançamento 3.0 PREMIUM BETA
 
 O endereço oficial permanece https://auaudestrouapp.vercel.app/. A página comercial em /conheca.html é gerada no mesmo build estático. A página inicial continua abrindo a busca. O link do WhatsApp abre uma mensagem editável com o endereço oficial, sem destinatário predefinido nem envio automático. O aplicativo não solicita informações de contato.
 
@@ -50,3 +50,11 @@ O endereço oficial permanece https://auaudestrouapp.vercel.app/. A página come
 - O site contém metadados por página, títulos, descrição, URL canônica, cartão de compartilhamento, JSON-LD, sitemap.xml e robots.txt. Não foram criados dados estruturados de pessoas ou avaliações fictícias.
 - Após npm run build, rode npm test, npm run test:release e npm run test:marketing. A última suíte usa a porta 4189 e verifica os códigos, metadados, link de compartilhamento, navegação offline e adaptação ao tamanho de tela. Não envia mensagens.
 - Nenhum pagamento, serviço financeiro, armazenamento externo ou campanha automática foi implementado.
+
+## Treinamento na versão 3.0
+
+- Na Central do tutor, selecione o cão, acesse o diário e registre uma observação com a porcentagem estimada. O gráfico mostra os registros recentes. As porcentagens são informadas pelo usuário.
+- A Academia Auau registra preparação, prática e conclusão. A prática conta uma vez para a meta semanal. Cada nível completo libera um certificado ilustrativo em Evolução e conquistas.
+- Em Adestrador → Alunos e planos, selecione o cão, crie o plano e registre a evolução. Volte à Central do tutor na mesma instalação para consultar o plano e as notificações.
+- Após a compilação, execute npm run test:premium com Chromium disponível. Para WebKit, use WEBKIT=1 DEVICE="iPad Pro 11" npm run test:premium. Consulte RELATORIO-3.0.md.
+- A chave auau.poa.beta1 foi mantida. O repositório de dados em data.ts completa os perfis ausentes na leitura e os salva na próxima alteração. A camada de acesso em training.ts é demonstrativa. Uma versão multiusuário exigirá identidade verificada e autorização no servidor para cada vínculo e operação.

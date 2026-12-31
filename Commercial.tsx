@@ -224,7 +224,7 @@ export function Legal() {
     <>
       <h2>Termos de uso provisórios</h2>
       <p>
-        Versão 2.0 BETA • Termos e política sujeitos a revisão antes do
+        Versão 3.0 PREMIUM BETA • Termos e política sujeitos a revisão antes do
         lançamento comercial.
       </p>
       <article>

@@ -1,0 +1,277 @@
+.portrait {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+.portrait > * {
+  min-width: 0;
+}
+.portrait .dogpic {
+  width: 78px;
+  height: 78px;
+  flex: none;
+  border-radius: 24px;
+  color: #036651;
+  background: #ffebcd;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+}
+.dogform h3,
+.dogform p,
+.dogform details,
+.dogform .portrait {
+  margin: 0 0 16px;
+}
+.dogform input[type="file"] {
+  font-size: 12px;
+  max-width: 100%;
+  padding: 10px;
+  height: auto;
+}
+.dogform label {
+  margin-top: 12px;
+}
+.dogform summary {
+  margin-bottom: 12px;
+}
+textarea {
+  font: inherit;
+  display: block;
+  margin-top: 6px;
+  padding: 12px;
+  border: var(--line);
+  border-radius: 13px;
+  min-height: 78px;
+  resize: vertical;
+  width: 100%;
+  background: inherit;
+  color: inherit;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+[role="alert"] {
+  color: #c04a30;
+  font-weight: 800;
+}
+.dark [role="alert"] {
+  color: #ffb4a5;
+}
+.doghead {
+  padding: 16px;
+  border: var(--line);
+  border-radius: 20px;
+}
+.doghead label {
+  flex: 1;
+  font-weight: 800;
+}
+.premiumSummary {
+  background: linear-gradient(115deg, #073f36, #07715e);
+  color: white;
+  border-radius: 23px;
+  padding: 23px;
+}
+.premiumSummary small {
+  color: #cef3df;
+}
+.premiumSummary h2 {
+  margin-top: 6px;
+}
+.numbers {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+.numbers div {
+  display: grid;
+  gap: 3px;
+  font-size: 21px;
+  font-weight: 900;
+}
+.numbers svg {
+  color: #ffc16b;
+}
+.numbers small {
+  font-weight: 600;
+  font-size: 12px;
+}
+section progress {
+  accent-color: #098262;
+  width: 100%;
+}
+section .chart button.meter {
+  display: grid;
+  grid-template-columns: 110px 1fr 48px;
+  gap: 8px;
+  text-align: left;
+  background: transparent;
+  width: 100%;
+  padding: 8px;
+  color: inherit;
+  font-size: 14px;
+  align-items: center;
+}
+section .chart button.meter[aria-pressed="true"] {
+  background: #11887320;
+}
+.track {
+  background: #799f9233;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  background: #e9943d;
+  height: 10px;
+  border-radius: 9px;
+}
+.bars {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  overflow: auto;
+  padding: 15px 0;
+}
+.bars > div {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  min-width: 46px;
+  font-size: 13px;
+}
+.bars i {
+  width: 28px;
+  background: #11a587;
+  border-radius: 7px 7px 0 0;
+}
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.medals details {
+  padding: 12px;
+  font-size: 13px;
+  text-align: center;
+}
+.medals summary,
+.certificate small,
+.certificate strong {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.medals svg {
+  color: #82958e;
+}
+.medals .won,
+.certificate {
+  background: #fff2d9;
+  color: #254238;
+  text-align: center;
+  border: 2px solid #e8a65a;
+}
+.medals .won svg,
+.certificate svg {
+  color: #ac6309;
+}
+.certificate p,
+.certificate small,
+.medals .won small {
+  color: #355a4b;
+}
+@media (max-width: 480px) {
+  .medals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  section .chart button.meter {
+    grid-template-columns: 95px 1fr 38px;
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+}
+@media print {
+  body:has(.printing)
+    :is(
+      header,
+      nav,
+      footer,
+      section > *:not(.printing),
+      .beta,
+      .printing button
+    ) {
+    display: none !important;
+  }
+  body:has(.printing) {
+    background: white;
+  }
+}
+.premiumSummary p {
+  color: #fff1ca;
+}
+.lesson summary small {
+  margin-top: 7px;
+}
+.lesson li {
+  margin-bottom: 6px;
+}
+.checked {
+  color: var(--green);
+  text-decoration: line-through;
+}
+.lesson button.primary {
+  width: 100%;
+  margin-top: 15px;
+}
+.quick a:nth-child(2) {
+  background: #006954;
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .quick a:nth-child(2) {
+    width: 100%;
+    justify-content: center;
+  }
+}
+section :is(article, details, form) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+section select,
+section input,
+section textarea {
+  max-width: 100%;
+}
+.waitAcademy {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 50px;
+}
+.waitAcademy img {
+  border-radius: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waitAcademy img {
+    animation: breathe 1s infinite alternate;
+  }
+  .meter i {
+    transition: width 0.3s ease;
+  }
+  .lesson[open] ol {
+    animation: arrive 0.2s ease-out;
+  }
+}
+@keyframes breathe {
+  to {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+}

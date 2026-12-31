@@ -1,3 +1,12 @@
+import { PawPrint } from "lucide-react";
+import { GraduationCap } from "lucide-react";
+import { Students, TutorHub } from "./Central";
+import { lazy, Suspense } from "react";
+const Academy = lazy(() =>
+  import("./Academy").then((m) => ({ default: m.Academy })),
+);
+import { Progress } from "./Progress";
+import { DogList, filterPersonal } from "./Dogs";
 import {
   Intro,
   ComparePlans,
@@ -70,6 +79,7 @@ import {
 } from "./data";
 
 import "./style.css";
+import "./premium.css";
 type Values = Record<string, string>;
 function Form({
   children,
@@ -90,6 +100,10 @@ function Form({
         );
         if (Object.entries(v).some(([k, value]) => k !== "date" && !value)) {
           alert("Preencha todos os campos.");
+          return;
+        }
+        if (filterPersonal(v)) {
+          alert("Use apenas dados fictícios, sem contatos ou documentos.");
           return;
         }
         save(v);
@@ -503,6 +517,14 @@ function App() {
               </a>
             </div>
             <div className="quick">
+              <a href="#central">
+                <PawPrint />
+                Central do tutor
+              </a>
+              <a href="#academia/0">
+                <GraduationCap />
+                Academia Auau
+              </a>
               <a href="#ideal">
                 <Sparkles />
                 Encontrar meu adestrador
@@ -825,7 +847,11 @@ function App() {
     const list = bookings
       .map((b, i) => ({ ...b, i }))
       .filter(
-        (b) => mode === "admin" || (mode === "pro" ? b.p === p : b.u === u),
+        (b) =>
+          mode === "admin" ||
+          (mode === "pro"
+            ? b.p === p
+            : b.u === u && (!arg || b.dog === user.dogs[id])),
       );
     function group(history: boolean) {
       const rows = list
@@ -993,6 +1019,7 @@ function App() {
               <p>
                 {user.area} • {user.dogs.length} cão(ães)
               </p>
+              {link("central", "Central do tutor")}
               {link("caes", "Meus cães")}
               {link("mensagens", "Conversas")}
               {link("alertas", "Notificações")}
@@ -1098,52 +1125,7 @@ function App() {
           </Form>
         );
       case "caes":
-        return (
-          <>
-            <h2>Meus cães</h2>
-            {user.dogs.map((dog, i) => (
-              <article key={dog}>
-                <strong>
-                  <Dog />
-                  {dog}
-                </strong>
-                <button
-                  onClick={() => {
-                    if (
-                      bookings.some(
-                        (b) =>
-                          b.u === u &&
-                          b.dog === dog &&
-                          ["Pendente", "Confirmada"].includes(b.status),
-                      )
-                    )
-                      return tell("Cancele as aulas futuras antes de remover.");
-                    update((x) => x.users[u].dogs.splice(i, 1));
-                  }}
-                >
-                  Remover
-                </button>
-              </article>
-            ))}
-            <Form
-              label="Cadastrar cão"
-              save={(v) => {
-                if (user.dogs.some((s) => norm(s) === norm(v.name)))
-                  return tell("Cão já cadastrado");
-                if (
-                  update(
-                    (x) => x.users[u].dogs.push(v.name),
-                    "Cão cadastrado",
-                  ) &&
-                  arg
-                )
-                  location.hash = "perfil/" + arg;
-              }}
-            >
-              <Field title="Nome fictício do cão" k="name" />
-            </Form>
-          </>
-        );
+        return <DogList d={d} update={update} route={route} />;
       case "alertas":
         return (
           <>
@@ -1186,7 +1168,12 @@ function App() {
       case "chat":
         return chat();
       default:
-        return agenda("t");
+        return (
+          <>
+            {arg && link("agenda", "Ver todos os cães")}
+            {agenda("t")}
+          </>
+        );
     }
   }
   function stats(items: [string, string | number][]) {
@@ -1279,6 +1266,7 @@ function App() {
                   ],
                   ["Nota média", rating(p).toFixed(1).replace(".", ",")],
                 ])}
+                {link("proalunos", "Alunos e planos")}
                 {link("proagenda", "Gerenciar aulas")}
                 {link("procal", "Calendário de disponibilidade")}
                 {link("proclientes", "Clientes e conversas")}
@@ -1657,6 +1645,14 @@ function App() {
     }
   }
   function content() {
+    if (page === "central")
+      return logged ? <TutorHub d={d} update={update} route={route} /> : login;
+    if (["proalunos", "proaluno"].includes(page))
+      return <Students d={d} update={update} route={route} />;
+    if (page === "academia")
+      return logged ? <Academy d={d} route={route} update={update} /> : login;
+    if (["evolucao", "diario"].includes(page))
+      return logged ? <Progress d={d} route={route} update={update} /> : login;
     if (page === "mapa") {
       const listed = results.filter(
         (i) => !district || pros[i].area === district,
@@ -1911,7 +1907,8 @@ function App() {
       </header>
       <main className="wrap" key={route} data-route={route}>
         <div className="beta">
-          2.0 BETA • Perfis fictícios • Assinaturas e agendamentos simulados
+          3.0 PREMIUM BETA • Perfis fictícios • Assinaturas e agendamentos
+          simulados
         </div>
         {!page || saved ? (
           home()
@@ -1921,7 +1918,16 @@ function App() {
               <ArrowLeft size={18} />
               Voltar
             </a>
-            {content()}
+            <Suspense
+              fallback={
+                <div role="status" className="waitAcademy">
+                  <img src="./cao-v2-192.png" width="72" alt="" />
+                  Carregando Academia Auau…
+                </div>
+              }
+            >
+              {content()}
+            </Suspense>
           </section>
         )}
         <footer>

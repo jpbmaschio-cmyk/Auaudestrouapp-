@@ -1,3 +1,4 @@
+import { profile, type RecordDog } from "./training";
 export const city = { id: "poa", label: "Porto Alegre, RS", country: "Brasil" };
 export const areas =
   "Moinhos de Vento|Petrópolis|Menino Deus|Bela Vista|Cidade Baixa|Bom Fim|Partenon|Tristeza|Santana|Centro Histórico|Ipanema|Azenha|Rio Branco|Auxiliadora|Jardim Botânico".split(
@@ -29,6 +30,7 @@ export function person(name: string, area: string) {
     city: city.id,
     active: true,
     dogs: [] as string[],
+    profiles: [] as RecordDog[],
     favorites: [] as number[],
   };
 }
@@ -87,6 +89,7 @@ export function seed() {
       .map((n, i) => professional(n, areas[i % areas.length], i));
   const users = ["Bia Machado", "Léo Martins", "Luna Costa"].map((n, i) => ({
     ...person(n, areas[i]),
+    profiles: [profile()],
     dogs: [["Pipoca", "Chico", "Amora"][i]],
     favorites: i ? [] : [1],
   }));
@@ -169,6 +172,10 @@ export const repository: Repository = {
     )
       throw new Error("Dados locais inválidos");
     // Avance a agenda de exemplo sem repor horários removidos pelo profissional.
+    // A versão 2 guardava apenas os nomes. Preserve a ordem e os vínculos das aulas.
+    for (const user of data.users) {
+      user.profiles = user.dogs.map((_, i) => user.profiles?.[i] ?? profile());
+    }
     const today = day();
     if (data.seedDate && data.seedDate < today) {
       const limit = new Date(data.seedDate + "T00:00:00Z");

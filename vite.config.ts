@@ -7,6 +7,7 @@ export default {
       manifestFilename: "manifest.json",
       registerType: "autoUpdate",
       workbox: {
+        cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/conheca\.html/],
         globIgnores: ["divulgacao/**"],
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],

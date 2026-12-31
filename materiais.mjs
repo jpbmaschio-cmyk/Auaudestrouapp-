@@ -58,7 +58,7 @@ footer img{width:${wide ? 148 : 242}px;border-radius:18px}
 footer b{font-size:${wide ? 28 : 44}px;font-weight:900}footer div{font-size:${wide ? 22 : 34}px;line-height:1.45}small{display:block;font-size:${wide ? 19 : 28}px;margin-top:.5em}
 </style><main><header><div class="brand"><img src="${uri("public/cao-v2-192.png", "image/png")}">AUAU<span>DESTROU</span></div><div class="badge">PORTO ALEGRE • RS</div></header>
 <h1>${title}</h1><p>${body}</p><img class="dog" src="${uri("public/dog.svg", "image/svg+xml")}">
-<footer><img src="${uri(qr, "image/png")}"><div><b>Experimente a 2.0 BETA</b><br>auaudestrouapp.vercel.app<small>Perfis fictícios • Sem cobrança</small></div></footer></main>`);
+<footer><img src="${uri(qr, "image/png")}"><div><b>3.0 PREMIUM BETA</b><br>auaudestrouapp.vercel.app<small>Perfis fictícios • Sem cobrança</small></div></footer></main>`);
     await page.evaluate(() => document.fonts.ready);
     assert(
       await page.evaluate(

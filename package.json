@@ -1,6 +1,6 @@
 {
   "name": "auaudestrou",
-  "version": "2.0.0-beta.1",
+  "version": "3.0.0-beta.1",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -10,7 +10,8 @@
     "start": "vite preview --host 0.0.0.0 --port 3000",
     "test:release": "node release.test.mjs",
     "materiais": "node materiais.mjs",
-    "test:marketing": "node marketing.test.mjs"
+    "test:marketing": "node marketing.test.mjs",
+    "test:premium": "node training.test.mjs && node premium.test.mjs"
   },
   "keywords": [],
   "author": "",
