@@ -1,12 +1,17 @@
+import { version } from "./package.json";
 import { VitePWA } from "vite-plugin-pwa";
 export default {
   base: "./",
+  define: { "import.meta.env.VITE_APP_VERSION": JSON.stringify(version) },
   build: { rollupOptions: { input: ["index.html", "conheca.html"] } },
   plugins: [
     VitePWA({
       manifestFilename: "manifest.json",
-      registerType: "autoUpdate",
+      registerType: "prompt",
+      injectRegister: false,
       workbox: {
+        clientsClaim: true,
+        skipWaiting: false,
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/conheca\.html/],
         globIgnores: ["divulgacao/**"],
@@ -15,7 +20,7 @@ export default {
       manifest: {
         name: "AUAUDESTROU",
         short_name: "AUAUDESTROU",
-        description: "Demonstração de adestramento canino em Porto Alegre, RS",
+        description: "Academia de adestramento positivo em Porto Alegre, RS",
         lang: "pt-BR",
         theme_color: "#006954",
         background_color: "#ffffff",

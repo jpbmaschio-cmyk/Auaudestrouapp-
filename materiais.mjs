@@ -32,17 +32,17 @@ try {
       pro = name === "adestradores";
     const page = await browser.newPage({ viewport: { width, height } });
     const title = pro
-      ? "Mostre seu trabalho aos tutores."
+      ? "Treinos positivos para cada cão."
       : wide
         ? "Adestramento canino<br>em Porto Alegre."
         : story
           ? "O que seu cão<br>vai aprender hoje?"
-          : "Qual adestrador combina com seu cão?";
+          : "Um plano para o seu cão.";
     const body = pro
-      ? "Divulgue seus serviços sem comissão. Plano futuro de R$ 20 por mês."
+      ? "Conheça a Academia Auau e acompanhe as conquistas do seu cão."
       : wide
-        ? "Compare perfis e simule uma aula."
-        : "Compare perfis por bairro, preço e especialidade. Acesso gratuito para tutores.";
+        ? "Crie um plano para seu cão."
+        : "Explore 50 atividades de reforço positivo. Acompanhe o progresso no seu aparelho.";
     await page.setContent(`<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Nunito;src:url(${uri("node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2", "font/woff2")})}
 *{box-sizing:border-box}body{margin:0;background:${pro ? "#074e42" : "#ffebcd"};color:${pro ? "#fff6e2" : "#103d34"};font:700 ${wide ? 28 : 41}px Nunito}
@@ -58,7 +58,7 @@ footer img{width:${wide ? 148 : 242}px;border-radius:18px}
 footer b{font-size:${wide ? 28 : 44}px;font-weight:900}footer div{font-size:${wide ? 22 : 34}px;line-height:1.45}small{display:block;font-size:${wide ? 19 : 28}px;margin-top:.5em}
 </style><main><header><div class="brand"><img src="${uri("public/cao-v2-192.png", "image/png")}">AUAU<span>DESTROU</span></div><div class="badge">PORTO ALEGRE • RS</div></header>
 <h1>${title}</h1><p>${body}</p><img class="dog" src="${uri("public/dog.svg", "image/svg+xml")}">
-<footer><img src="${uri(qr, "image/png")}"><div><b>3.0 PREMIUM BETA</b><br>auaudestrouapp.vercel.app<small>Perfis fictícios • Sem cobrança</small></div></footer></main>`);
+<footer><img src="${uri(qr, "image/png")}"><div><b>Academia Auau</b><br>auaudestrouapp.vercel.app<small>Treinos com reforço positivo</small></div></footer></main>`);
     await page.evaluate(() => document.fonts.ready);
     assert(
       await page.evaluate(

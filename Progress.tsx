@@ -33,7 +33,7 @@ export function TrainingForm({
           v = new FormData(f),
           note = String(v.get("note")).trim();
         if (!note || filterPersonal({ note }))
-          return warn("Escreva uma observação fictícia sem contatos pessoais.");
+          return warn("Escreva uma observação sem contatos pessoais.");
         if (save(skill, Number(v.get("percent")), note)) {
           warn("");
           f.querySelector("textarea")!.value = "";
@@ -166,7 +166,7 @@ export function Journal({ dog }: { dog: RecordDog }) {
 }
 export function DogHead({ d, route }: { d: ViewProps["d"]; route: string }) {
   const [page, arg] = route.split("/"),
-    t = d.users[d.u],
+    t = d,
     i = +arg || 0;
   return (
     <div className="portrait doghead">
@@ -191,8 +191,7 @@ export function DogHead({ d, route }: { d: ViewProps["d"]; route: string }) {
 export function Progress({ d, update, route }: ViewProps) {
   const [page, arg] = route.split("/"),
     i = +arg || 0,
-    { u } = d,
-    t = d.users[u],
+    t = d,
     dog = t.profiles[i],
     name = t.dogs[i];
   if (!dog) return <a href="#caes">Cadastre um cão para começar</a>;
@@ -202,19 +201,19 @@ export function Progress({ d, update, route }: ViewProps) {
       <DogHead d={d} route={route} />
       {page === "diario" ? (
         <>
-          <h2>Diário de treinamento</h2>
+          <h2>Diário de {name}</h2>
           <TrainingForm
             dog={dog}
             save={(skill, percent, note) =>
               update(
                 (x) =>
-                  x.users[u].profiles[i].entries.unshift({
+                  x.profiles[i].entries.unshift({
                     date: day(),
                     skill,
                     percent,
                     note,
                   }),
-                "Treino registrado",
+                "Treino de " + name + " registrado",
               )
             }
           />
@@ -226,7 +225,7 @@ export function Progress({ d, update, route }: ViewProps) {
       ) : (
         <>
           <div className="premiumSummary">
-            <small>NÍVEL • {levels[m.level]}</small>
+            <small>NÍVEL • {levels[Math.max(dog.level, m.level)]}</small>
             <h2>{name} em evolução</h2>
             <div className="numbers">
               <div>
@@ -264,10 +263,7 @@ export function Progress({ d, update, route }: ViewProps) {
                 value={dog.weekly}
                 onChange={(e) => {
                   const n = +e.target.value;
-                  update(
-                    (x) => (x.users[u].profiles[i].weekly = n),
-                    "Meta salva",
-                  );
+                  update((x) => (x.profiles[i].weekly = n), "Meta salva");
                 }}
               >
                 {[1, 2, 3, 4, 5, 6, 7].map((n) => (

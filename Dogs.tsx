@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dog, Camera } from "lucide-react";
-import { norm, dateLabel } from "./data";
-import { dogHistory, profile, type ViewProps } from "./training";
+import { norm, day } from "./data";
+import { levels, profile, type ViewProps } from "./training";
 export function Portrait({ value }: { value: string }) {
   return value.startsWith("data:image/jpeg;base64,") ? (
     <img src={value} alt="Foto do cão" className="dogpic" />
@@ -43,15 +43,14 @@ async function resize(file: File) {
     URL.revokeObjectURL(url);
   }
 }
-function Editor({
+export function Editor({
   d,
   update,
   route,
   index,
   finish,
 }: ViewProps & { index: number; finish: () => void }) {
-  const { u } = d,
-    t = d.users[u],
+  const t = d,
     dog = t.profiles[index] ?? profile();
   const [image, setImage] = useState(dog.photo),
     [busy, wait] = useState(false),
@@ -74,10 +73,16 @@ function Editor({
           t.dogs.some((s, i) => index !== i && norm(s) === norm(v.name))
         )
           return warn("Use um nome diferente para cada cão.");
+        if (!v.breed || !v.goal || !v.behavior || !v.learned)
+          return warn(
+            "Complete os campos obrigatórios. Se necessário, escreva Nenhum.",
+          );
         if (filterPersonal(v))
-          return warn("Use dados fictícios sem contatos ou documentos.");
+          return warn("Não inclua contatos ou documentos.");
         const next = {
           ...dog,
+          level: +v.level,
+          start: dog.goal === v.goal && dog.start ? dog.start : day(),
           breed: v.breed,
           age: v.age,
           size: v.size,
@@ -90,13 +95,11 @@ function Editor({
         };
         const ok = update(
           (x) => {
-            const owner = x.users[u];
+            const owner = x;
             if (index < 0) {
               owner.dogs.push(v.name);
               owner.profiles.push(next);
             } else {
-              for (const b of x.bookings)
-                if (b.u === u && b.dog === owner.dogs[index]) b.dog = v.name;
               owner.dogs[index] = v.name;
               owner.profiles[index] = next;
             }
@@ -105,16 +108,14 @@ function Editor({
         );
         if (ok) {
           finish();
-          const back = route.split("/")[1];
-          if (index < 0 && back && d.pros[+back])
-            location.hash = "perfil/" + back;
+          location.hash = "academia/" + (index < 0 ? t.dogs.length : index);
         }
       }}
     >
       <h3>{index < 0 ? "Novo cão" : "Editar perfil"}</h3>
       <p>
-        Use dados fictícios e fotos apenas do cão, sem pessoas, placas ou
-        endereços.
+        Os dados ficam neste aparelho. Use fotos apenas do cão, sem pessoas,
+        placas ou endereços.
       </p>
       <div className="portrait">
         <Portrait value={image} />
@@ -146,7 +147,7 @@ function Editor({
         </button>
       )}
       <label>
-        Nome fictício do cão
+        Nome do cão
         <input
           name="name"
           required
@@ -154,21 +155,36 @@ function Editor({
           defaultValue={t.dogs[index]}
         />
       </label>
-      <details open={index >= 0}>
-        <summary>Características, histórico e objetivos</summary>
+      <div>
+        <h3>Perfil de treinamento</h3>
         <label>
           Raça
           <input
             name="breed"
+            list="racas"
+            autoComplete="off"
+            required
             maxLength={55}
             defaultValue={dog.breed}
-            placeholder="Ex.: sem raça definida"
+            placeholder="Pesquise ou digite a raça"
           />
         </label>
+        <button
+          type="button"
+          onClick={(e) => {
+            const form = e.currentTarget.form!;
+            const field = form.elements.namedItem("breed") as HTMLInputElement;
+            field.value = "Sem raça definida (SRD)";
+            field.focus();
+          }}
+        >
+          Sem raça definida
+        </button>
         <label>
-          Idade em anos
+          Idade em anos (ex. 0,5 para seis meses)
           <input
             name="age"
+            required
             type="number"
             step="0.1"
             min="0"
@@ -178,17 +194,43 @@ function Editor({
         </label>
         <label>
           Porte
-          <select name="size" defaultValue={dog.size}>
-            <option value="">Não informado</option>
+          <select required name="size" defaultValue={dog.size}>
+            <option value="">Selecione</option>
             {["Pequeno", "Médio", "Grande", "Gigante"].map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>
         </label>
+        <datalist id="racas">
+          {"Sem raça definida (SRD)|Akita|American Bully|Australian Shepherd|Basenji|Basset Hound|Beagle|Bernese|Bichon Frisé|Border Collie|Borzoi|Boxer|Buldogue Francês|Buldogue Inglês|Bull Terrier|Cane Corso|Chihuahua|Chow Chow|Cocker Spaniel|Collie|Corgi|Dachshund|Dálmata|Dobermann|Dogue Alemão|Fila Brasileiro|Fox Paulistinha|Golden Retriever|Greyhound|Husky Siberiano|Jack Russell Terrier|Labrador Retriever|Lhasa Apso|Maltês|Mastim|Pastor Alemão|Pastor Belga|Pequinês|Pinscher|Pit Bull|Poodle|Pug|Rottweiler|Samoieda|São Bernardo|Schnauzer|Shar Pei|Shiba Inu|Shih Tzu|Spitz Alemão|Terra Nova|Weimaraner|Whippet|Yorkshire Terrier"
+            .split("|")
+            .map((s) => (
+              <option key={s} value={s} />
+            ))}
+        </datalist>
+        <label>
+          Nível de adestramento
+          <select
+            required
+            name="level"
+            defaultValue={dog.level < 0 ? "" : dog.level}
+          >
+            <option value="">Escolha um nível</option>
+            {levels.map((s, i) => (
+              <option key={s} value={i}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p>
+          Descreva as habilidades, os objetivos e os comportamentos. Se ainda
+          não houver, escreva “Nenhum”.
+        </p>
         {(
           [
             ["traits", "Personalidade"],
-            ["behavior", "Comportamento"],
+            ["behavior", "Comportamentos a melhorar"],
             ["background", "Histórico de adestramento"],
             ["learned", "Habilidades aprendidas"],
             ["goal", "Objetivos personalizados"],
@@ -196,10 +238,15 @@ function Editor({
         ).map(([k, title]) => (
           <label key={k}>
             {title}
-            <textarea name={k} maxLength={450} defaultValue={dog[k]} />
+            <textarea
+              required={["goal", "behavior", "learned"].includes(k)}
+              name={k}
+              maxLength={450}
+              defaultValue={dog[k]}
+            />
           </label>
         ))}
-      </details>
+      </div>
       {error && <p role="alert">{error}</p>}
       <button className="primary" disabled={busy}>
         {busy
@@ -220,8 +267,7 @@ export const filterPersonal = (v: Record<string, string>) =>
   Object.values(v).some((s) => /@|(?:\d[.() -]*){10}/.test(s));
 export function DogList(props: ViewProps) {
   const { d, update } = props,
-    { u } = d,
-    t = d.users[u];
+    t = d;
   const [editing, edit] = useState(-1),
     [version, reset] = useState(0),
     [error, warn] = useState("");
@@ -234,8 +280,7 @@ export function DogList(props: ViewProps) {
     <>
       <h2>Meus cães</h2>
       {t.dogs.map((name, i) => {
-        const dog = t.profiles[i],
-          history = dogHistory(d, u, i);
+        const dog = t.profiles[i];
         return editing === i ? (
           <Editor key={"edit" + i} {...props} index={i} finish={finish} />
         ) : (
@@ -247,7 +292,7 @@ export function DogList(props: ViewProps) {
                 <small>
                   {[dog.breed, dog.age && dog.age + " ano(s)", dog.size]
                     .filter(Boolean)
-                    .join(" • ") || "Perfil de demonstração"}
+                    .join(" • ") || "Complete o perfil"}
                 </small>
               </div>
             </div>
@@ -271,46 +316,35 @@ export function DogList(props: ViewProps) {
                   </p>
                 ),
               )}
-              {history.map((b, j) => (
-                <p key={j}>
-                  {dateLabel(b.slot.slice(0, 10))} • {b.service} • {b.status}
-                </p>
-              ))}
             </details>
+            <a className="view" href={"#academia/" + i}>
+              Plano de treinamento
+            </a>
             <a className="view" href={"#evolucao/" + i}>
               Evolução e conquistas
             </a>
             <div className="actions">
-              <button onClick={() => edit(i)}>Editar</button>
+              <button
+                onClick={() => {
+                  edit(i);
+                  requestAnimationFrame(() =>
+                    document.querySelector(".dogform")?.scrollIntoView(),
+                  );
+                }}
+              >
+                Editar
+              </button>
               <button
                 onClick={() => {
                   if (
-                    history.some((b) =>
-                      ["Pendente", "Confirmada"].includes(b.status),
-                    )
-                  )
-                    return update(
-                      () => {},
-                      "Cancele as aulas futuras antes de remover.",
-                    );
-                  if (
-                    (dog.entries.length ||
-                      dog.plans.length ||
-                      dog.photo ||
-                      dog.goal ||
-                      dog.traits ||
-                      dog.background ||
-                      dog.breed ||
-                      dog.behavior ||
-                      dog.learned) &&
                     !confirm(
                       "Remover o perfil, a foto e o progresso deste cão?",
                     )
                   )
                     return;
                   update((x) => {
-                    x.users[u].dogs.splice(i, 1);
-                    x.users[u].profiles.splice(i, 1);
+                    x.dogs.splice(i, 1);
+                    x.profiles.splice(i, 1);
                   }, "Cão removido");
                   finish();
                 }}

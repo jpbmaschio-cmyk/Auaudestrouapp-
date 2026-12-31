@@ -1,3 +1,5 @@
+import { plan } from "./plan";
+import { dateLabel } from "./data";
 import { useState } from "react";
 import { BookOpen, CheckCircle2, Clock, ChevronRight } from "lucide-react";
 import { day } from "./data";
@@ -227,11 +229,30 @@ export const activities = course.flatMap((group, level) =>
 );
 export function Academy({ d, route, update }: ViewProps) {
   const i = Number(route.split("/")[1]) || 0,
-    t = d.users[d.u],
+    t = d,
     dog = t.profiles[i];
   const m = dog && summary(dog, day());
-  const [level, choose] = useState(m?.level ?? 0);
+  const [level, choose] = useState(dog ? Math.max(dog.level, m.level) : 0);
   if (!dog) return <a href="#caes">Cadastre um cão para iniciar</a>;
+  const name = t.dogs[i],
+    week = plan(dog),
+    short = +dog.age < 1 || +dog.age >= 8;
+  const done = dog.entries.some(
+    (e) => e.date === day() && (e.stage === 2 || e.activity === undefined),
+  );
+  function openActivity(id: number) {
+    choose(activities[id].level);
+    requestAnimationFrame(() => {
+      const box = document.getElementById(
+        "exercise" + id,
+      ) as HTMLDetailsElement;
+      if (box) {
+        box.open = true;
+        box.querySelector("summary")?.focus();
+        box.scrollIntoView({ block: "center" });
+      }
+    });
+  }
   return (
     <>
       <DogHead d={d} route={route} />
@@ -239,11 +260,49 @@ export function Academy({ d, route, update }: ViewProps) {
         <small>
           <BookOpen size={18} /> ACADEMIA AUAU
         </small>
-        <h2>Um passo de cada vez</h2>
+        <h2>Plano de {name}</h2>
         <p>
           {m.count} de 50 atividades concluídas por {t.dogs[i]}
         </p>
       </div>
+      <a href={"#editar/" + i}>Editar perfil e objetivos</a>
+      <article className="mission">
+        <small>MISSÃO DE HOJE · {dateLabel(day())}</small>
+        <h2>{activities[week[0].id].title}</h2>
+        <p>
+          {done
+            ? name + " já treinou hoje. Que tal descansar?"
+            : "Convide " +
+              name +
+              " para uma prática curta. Se preferir, escolha outra atividade."}
+        </p>
+        <p>
+          Meta semanal · {m.weekly} de {dog.weekly} práticas
+        </p>
+        <progress
+          max={dog.weekly}
+          value={Math.min(dog.weekly, m.weekly)}
+          aria-label="Meta semanal"
+        />
+        <button onClick={() => openActivity(week[0].id)}>Ver missão</button>
+      </article>
+      <details className="week">
+        <summary>Calendário dos próximos 7 dias</summary>
+        <p>
+          Objetivo de {name} · {dog.goal}. As sugestões se adaptam às
+          habilidades e aos registros. Respeite os dias de descanso.
+        </p>
+        {week.map(({ date, id }) => (
+          <button key={date} onClick={() => openActivity(id)}>
+            {dateLabel(date).slice(0, 5)} · {activities[id].title}
+          </button>
+        ))}
+      </details>
+      <p>
+        {short ? "Prefira sessões de até um minuto com " + name + ". " : ""}
+        Ajuste os materiais ao porte {dog.size.toLowerCase()} e mantenha o piso
+        firme.
+      </p>
       <p>
         Reforce escolhas voluntárias com elogios, brincadeira ou alimento
         habitual adequado. Use um local seguro e permita pausas. Encerre se
@@ -267,17 +326,20 @@ export function Academy({ d, route, update }: ViewProps) {
         if (a.level !== level) return null;
         const n = m.progress[j];
         return (
-          <details className="lesson" key={j}>
+          <details id={"exercise" + j} className="lesson" key={j}>
             <summary>
               {j + 1}. {a.title}
               <small>
                 <Clock size={14} />
-                {a.minutes} min • {levels[level]} •{" "}
+                {short ? 1 : a.minutes} min • {levels[level]} •{" "}
                 {n === 3 ? "Concluída" : n + "/3 etapas"}
               </small>
             </summary>
             <p>
-              <b>{skillNames[a.skill]}</b> • {a.instruction}
+              <b>
+                {skillNames[a.skill]} com {name}
+              </b>{" "}
+              • {a.instruction}
             </p>
             <ol>
               {[
@@ -290,14 +352,14 @@ export function Academy({ d, route, update }: ViewProps) {
                 </li>
               ))}
             </ol>
-            <progress max="3" value={n} />
+            <progress aria-label={"Etapas de " + a.title} max="3" value={n} />
             {n < 3 ? (
               <button
                 className="primary"
                 onClick={() =>
                   update(
                     (x) => {
-                      const dog = x.users[x.u].profiles[i];
+                      const dog = x.profiles[i];
                       const before =
                         dog.entries.find((e) => e.activity === j)?.stage || 0;
                       if (before !== n) return;
@@ -314,12 +376,14 @@ export function Academy({ d, route, update }: ViewProps) {
                       });
                       if (n === 2)
                         x.alerts.unshift({
-                          u: x.u,
                           text: t.dogs[i] + " concluiu " + a.title + "!",
                           read: false,
                         });
                     },
-                    n === 2 ? "Atividade concluída" : "Etapa registrada",
+                    name +
+                      (n === 2
+                        ? " concluiu a atividade!"
+                        : " • Etapa registrada"),
                   )
                 }
               >
@@ -332,10 +396,29 @@ export function Academy({ d, route, update }: ViewProps) {
                 }
               </button>
             ) : (
-              <strong>
-                <CheckCircle2 />
-                Concluída
-              </strong>
+              <>
+                <strong>
+                  <CheckCircle2 />
+                  Concluída
+                </strong>
+                <button
+                  onClick={() =>
+                    update(
+                      (x) => {
+                        x.profiles[i].entries.unshift({
+                          date: day(),
+                          skill: a.skill,
+                          note: "Revisão • " + a.title,
+                          percent: m.values[a.skill],
+                        });
+                      },
+                      "Revisão de " + name + " registrada",
+                    )
+                  }
+                >
+                  Registrar revisão
+                </button>
+              </>
             )}
           </details>
         );

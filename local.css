@@ -1,0 +1,212 @@
+.hero h1 {
+  margin-top: 16px;
+}
+.hero .primary,
+.empty .primary {
+  margin-top: 22px;
+  width: fit-content;
+  display: inline-flex;
+  gap: 14px;
+  color: #fff;
+  background: #006954;
+  height: 49px;
+}
+.hero {
+  background-size: min(47%, 510px) auto;
+  background-position: 97% bottom;
+}
+.today {
+  margin: 28px 0 16px;
+}
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+.paths a,
+.upgrade {
+  padding: 22px;
+  border: var(--line);
+  background: white;
+  border-radius: 20px;
+  gap: 16px;
+}
+.paths a > svg:first-child {
+  box-sizing: content-box;
+  background: #def3e9;
+  border-radius: 16px;
+  padding: 15px;
+  color: #006954;
+}
+.paths a:nth-child(even) > svg:first-child {
+  background: #ffebcd;
+  color: #92451b;
+}
+.paths a > svg:last-child,
+.portrait > a {
+  margin-left: auto;
+}
+.paths a:hover {
+  border-color: var(--green);
+}
+.paths svg {
+  flex: none;
+}
+.paths strong {
+  font-size: 19px;
+}
+.paths p {
+  font-size: 15px;
+  margin: 3px 0 0;
+  font-weight: 500;
+}
+.dark .paths a,
+.dark .upgrade {
+  background: #173630;
+}
+.empty {
+  text-align: center;
+  padding: 36px 22px;
+}
+.empty h2 {
+  margin: 18px 0;
+}
+.week button,
+.upgrade button {
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 9px;
+  background: #dcf1e7;
+  color: #064f40;
+  text-align: left;
+  width: 100%;
+}
+.upgrade {
+  position: fixed;
+  z-index: 30;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  width: min(92vw, 420px);
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 12px 56px #001f1644;
+}
+.upgrade button {
+  justify-content: center;
+  background: #006954;
+  color: white;
+}
+section .dogform :is(input, select, textarea) {
+  font-size: 16px;
+}
+section .dogform h3 {
+  margin-top: 18px;
+}
+:focus-visible {
+  outline: 3px solid #cf721a;
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+nav {
+  z-index: 10;
+}
+nav a {
+  width: min(20%, 160px);
+  min-height: 44px;
+}
+html {
+  scroll-padding-bottom: 115px;
+}
+.mission progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--green);
+}
+.dark textarea {
+  background: #163932;
+  color: white;
+}
+@media (max-width: 760px) {
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .paths a {
+    padding: 15px;
+  }
+  .paths p {
+    font-size: 14px;
+  }
+  .paths strong {
+    font-size: 17px;
+  }
+  .today h2 {
+    font-size: 20px;
+  }
+  .today a {
+    font-size: 14px;
+  }
+  .hero {
+    padding: 24px 20px 128px;
+    background-size: auto 145px;
+    background-position: 95% bottom;
+  }
+  .hero h1 {
+    font-size: clamp(25px, 7vw, 32px);
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .hero .primary {
+    margin-top: 14px;
+  }
+  header .row small {
+    display: none;
+  }
+  nav a {
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand img {
+    width: 32px;
+    margin-right: 6px;
+  }
+  header .row {
+    gap: 3px;
+  }
+  .portrait > a svg {
+    display: none;
+  }
+}
+.dark .hero small {
+  color: #006954;
+}
+.hero small {
+  color: #006954;
+  font-weight: 900;
+}
+.week button {
+  white-space: normal;
+}
+.upgrade button:last-child {
+  background: transparent;
+  color: var(--green);
+  padding: 6px;
+}
+.dogform button:not(.primary) {
+  background: transparent;
+  color: var(--green);
+  padding: 10px 0;
+}
+.dark nav a[aria-current] {
+  color: #88eac7;
+}
+@media (max-width: 760px) {
+  .hero {
+    padding-bottom: 148px;
+  }
+}

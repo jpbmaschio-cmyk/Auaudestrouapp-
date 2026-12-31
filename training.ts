@@ -37,6 +37,8 @@ export const levels = [
 ];
 export function profile() {
   return {
+    level: -1,
+    start: "",
     photo: "",
     breed: "",
     age: "",
@@ -58,17 +60,6 @@ export interface ViewProps {
   d: State;
   update: Update;
   route: string;
-}
-export function access(d: State) {
-  return {
-    tutor: d.logged && !!d.users[d.u]?.active,
-    coach: !!d.pros[d.p]?.active && d.pros[d.p].approved,
-  };
-}
-export function dogHistory(d: State, u: number, i: number) {
-  return d.bookings
-    .filter((b) => b.u === u && b.dog === d.users[u].dogs[i])
-    .sort((a, b) => b.slot.localeCompare(a.slot));
 }
 export function summary(dog: RecordDog, today: string) {
   const monday = new Date(today + "T00:00:00Z");
