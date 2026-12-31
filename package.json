@@ -1,6 +1,6 @@
 {
   "name": "auaudestrou",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -11,7 +11,8 @@
     "test:release": "node release.test.mjs",
     "materiais": "node materiais.mjs",
     "test:marketing": "node marketing.test.mjs",
-    "test:premium": "node training.test.mjs && node premium.test.mjs"
+    "test:premium": "node training.test.mjs && node premium.test.mjs",
+    "test:campanha": "node campanha/testar.mjs && node campanha/qr.test.mjs"
   },
   "keywords": [],
   "author": "",

@@ -210,3 +210,12 @@ html {
     padding-bottom: 148px;
   }
 }
+.hero h1 {
+  text-wrap: balance;
+}
+@media (min-width: 761px) {
+  .hero h1 {
+    max-width: 52%;
+    font-size: clamp(28px, 3.4vw, 44px);
+  }
+}

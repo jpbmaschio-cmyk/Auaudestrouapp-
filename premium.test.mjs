@@ -91,7 +91,7 @@ try {
       await p
         .getByRole("button", { name: "Atualizar agora", exact: true })
         .click();
-      await p.getByText(/instalada · 3.1.0/).waitFor();
+      await p.getByText(/instalada · 3.2.0/).waitFor();
       assert.equal(
         await p.evaluate(() => localStorage.getItem("auau.poa.beta1")),
         original,

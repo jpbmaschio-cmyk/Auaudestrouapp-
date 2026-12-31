@@ -3,7 +3,9 @@ import { VitePWA } from "vite-plugin-pwa";
 export default {
   base: "./",
   define: { "import.meta.env.VITE_APP_VERSION": JSON.stringify(version) },
-  build: { rollupOptions: { input: ["index.html", "conheca.html"] } },
+  build: {
+    rollupOptions: { input: ["index.html", "conheca.html", "marketing.html"] },
+  },
   plugins: [
     VitePWA({
       manifestFilename: "manifest.json",
@@ -13,8 +15,13 @@ export default {
         clientsClaim: true,
         skipWaiting: false,
         cleanupOutdatedCaches: true,
-        navigateFallbackDenylist: [/^\/conheca\.html/],
-        globIgnores: ["divulgacao/**"],
+        navigateFallbackDenylist: [/^\/(?:conheca|marketing)\.html/],
+        globIgnores: [
+          "divulgacao/**",
+          "kit/**",
+          "campanha/**",
+          "marketing.html",
+        ],
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
       },
       manifest: {

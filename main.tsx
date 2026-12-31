@@ -1,3 +1,4 @@
+import { shareApp } from "./campanha/share";
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -198,6 +199,14 @@ function App() {
               certificados não têm validade profissional.
             </p>
           </details>
+          <button
+            onClick={async () => {
+              const m = await shareApp();
+              if (m) tell(m);
+            }}
+          >
+            Compartilhar aplicativo
+          </button>
           <a href="/conheca.html">
             Sobre o AUAUDESTROU <ArrowRight />
           </a>
@@ -320,12 +329,10 @@ function App() {
           <>
             <div className="hero">
               <small>
-                <PawPrint size={17} /> ACADEMIA AUAU
+                <PawPrint size={17} /> ACADEMIA AUAU · BETA
               </small>
               <h1>
-                Pequenos passos,
-                <br />
-                <em>grandes conquistas.</em>
+                Grandes conquistas começam com <em>pequenas patadas.</em>
               </h1>
               <p>Treinos positivos no ritmo do seu cão.</p>
               <a className="primary" href="#academia">
