@@ -1,3 +1,4 @@
+import { fixture } from "./session-fixture.mjs";
 import { chromium, webkit, devices } from "playwright";
 import { preview } from "vite";
 import { existsSync, readFileSync } from "node:fs";
@@ -10,6 +11,7 @@ const headers = Object.fromEntries(
     .headers.map((h) => [h.key, h.value]),
 );
 const server = await preview({
+  plugins: [fixture],
   preview: { port, host: "127.0.0.1", headers, strictPort: true },
 });
 const options = {

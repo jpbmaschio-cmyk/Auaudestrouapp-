@@ -11,16 +11,18 @@ export default {
       manifestFilename: "manifest.json",
       registerType: "prompt",
       injectRegister: false,
-      workbox: {
-        clientsClaim: true,
-        skipWaiting: false,
-        cleanupOutdatedCaches: true,
-        navigateFallbackDenylist: [/^\/(?:conheca|marketing)\.html/],
+      strategies: "injectManifest",
+      srcDir: "pwa",
+      filename: "sw.js",
+      injectManifest: {
+        rollupFormat: "iife",
         globIgnores: [
           "divulgacao/**",
           "kit/**",
           "campanha/**",
           "marketing.html",
+          "conheca.html",
+          "entrar.*",
         ],
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
       },

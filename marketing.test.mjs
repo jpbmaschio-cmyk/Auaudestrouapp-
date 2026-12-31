@@ -1,3 +1,4 @@
+import { fixture } from "./session-fixture.mjs";
 import { chromium, webkit, devices } from "playwright";
 import assert from "node:assert/strict";
 import { preview } from "vite";
@@ -11,6 +12,7 @@ const headers = Object.fromEntries(
     .headers.map((h) => [h.key, h.value]),
 );
 const server = await preview({
+  plugins: [fixture],
   preview: { port: 4189, host: "127.0.0.1", strictPort: true, headers },
 });
 const local = "http://127.0.0.1:4189/";

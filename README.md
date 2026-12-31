@@ -1,4 +1,4 @@
-# AUAUDESTROU 3.2.0 BETA
+# AUAUDESTROU 3.2.1 BETA
 
 Academia Auau para Porto Alegre, RS. Aplicativo React, TypeScript e Vite com armazenamento local e PWA. Publicação existente em https://auaudestrouapp.vercel.app/.
 
@@ -31,3 +31,13 @@ O responsável adulto define o dia inicial no calendário e revisa as legendas, 
 - O PPTX editável fica em public/kit. Sua regeneração opcional com node campanha/slides.mjs requer o pacote de autoria @oai/artifact-tool. Mantenha arquivos auxiliares de inspeção fora de public. O site e a compilação da Vercel não dependem dele.
 - Execute npm run materiais na raiz com Chromium, zip e dependências instalados. Compile novamente para servir o resultado. O ZIP contém os arquivos avulsos de public/kit.
 - Além das demais suítes, npm run test:campanha verifica as páginas e decodifica os códigos nos PNGs e PDFs. Requer pdftoppm e os navegadores indicados acima.
+
+## Acesso privado na Vercel
+
+Na configuração do projeto existente, defina APP_ACCESS_PASSWORD como variável sensível em Production e nos ambientes de prévia que devem receber acesso. Escolha uma senha exclusiva e longa, gerada por um gerenciador de senhas. Não use o prefixo VITE_. Aplique a configuração em uma nova implantação. A ausência da variável mantém as páginas bloqueadas. Ao trocar a senha e reimplantar, as sessões anteriores perdem validade na próxima conferência online.
+
+O middleware da Vercel verifica cada rota privada. A função /api/access recebe a senha via POST HTTPS e gera um cookie assinado, Secure, HttpOnly e SameSite=Strict, com prazo de oito horas. A proteção contra repetição de tentativas é por instância. Para limites globais, use também as regras de firewall da Vercel. A senha é compartilhada, sem identificação individual ou revogação central de uma sessão copiada. Não reutilize a senha de outras contas. Sair em Ajustes remove o cookie daquele navegador e avisa as outras abas. É preciso conexão para concluir a saída. O acesso offline é temporário e depende do worker ativo e da última validação. Os dados de treino ficam no aparelho, sem criptografia adicional. Em aparelhos compartilhados, use perfis separados do sistema.
+
+Não publique dist isoladamente. O diretório estático não inclui o serviço de autenticação. Use a integração Git do projeto Vercel ou vercel dev para executar com as funções. Vite em desenvolvimento é apenas para a interface local. Execute npm run build e npm run test:access para testar o fluxo completo por HTTPS local, usando OpenSSL e os navegadores Playwright. As suítes visuais usam um serviço de sessão simulado restrito ao processo de teste, sem nenhuma senha de produção.
+
+A página de apresentação, os downloads e a biblioteca passam a exigir a senha. Os materiais já publicados no GitHub público, as implantações anteriores e os arquivos já baixados não se tornam privados com essa alteração. As orientações sobre indexação e divulgação em relatórios anteriores só se aplicam ao período público.

@@ -1,3 +1,4 @@
+import { logout } from "./gate";
 import { shareApp } from "./campanha/share";
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -165,6 +166,7 @@ function App() {
       return (
         <>
           <h1>Ajustes</h1>
+          <button onClick={logout}>Sair</button>
           <article className="heading">
             <strong>Tema {dark ? "escuro" : "claro"}</strong>
             {mode}
@@ -180,8 +182,9 @@ function App() {
               escolha Instalar aplicativo.
             </p>
             <p>
-              Para treinar sem rede, aguarde a primeira visita com internet. Ao
-              receber uma nova versão, salve suas alterações e toque em
+              A sessão dura oito horas. Com a academia aberta, o acesso offline
+              pode durar até 15 minutos após a última validação. Conecte-se para
+              sair. Ao receber uma nova versão, salve suas alterações e toque em
               Atualizar agora.
             </p>
           </details>

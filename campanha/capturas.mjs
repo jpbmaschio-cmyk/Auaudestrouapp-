@@ -1,6 +1,8 @@
+import { fixture } from "../session-fixture.mjs";
 import { chromium } from "playwright";
 import { preview } from "vite";
 const server = await preview({
+  plugins: [fixture],
   preview: { host: "127.0.0.1", port: 4353, strictPort: true },
 });
 const b = await chromium.launch({ executablePath: "/usr/bin/chromium" });

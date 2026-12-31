@@ -1,18 +1,19 @@
 {
   "name": "auaudestrou",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "node test.mjs",
     "build": "tsc && vite build",
     "dev": "vite",
-    "start": "vite preview --host 0.0.0.0 --port 3000",
+    "start": "vite preview --host 127.0.0.1 --port 3000",
     "test:release": "node release.test.mjs",
     "materiais": "node materiais.mjs",
     "test:marketing": "node marketing.test.mjs",
     "test:premium": "node training.test.mjs && node premium.test.mjs",
-    "test:campanha": "node campanha/testar.mjs && node campanha/qr.test.mjs"
+    "test:campanha": "node campanha/testar.mjs && node campanha/qr.test.mjs",
+    "test:access": "node access.test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +21,7 @@
   "type": "module",
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.2",
+    "@vercel/functions": "^3.13.0",
     "lucide-react": "^1.97.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

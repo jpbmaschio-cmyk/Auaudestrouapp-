@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, webkit, devices } from "playwright";
 import { createServer } from "node:http";
 import { readFile, mkdtemp } from "node:fs/promises";
@@ -12,6 +13,7 @@ await build({
 });
 let dir = prior;
 const server = createServer(async (req, res) => {
+  if (req.url === "/api/access") return sessionFixture(req, res);
   const path = new URL(req.url, "http://localhost").pathname;
   try {
     const data = await readFile(dir + (path === "/" ? "/index.html" : path));
@@ -91,7 +93,7 @@ try {
       await p
         .getByRole("button", { name: "Atualizar agora", exact: true })
         .click();
-      await p.getByText(/instalada · 3.2.0/).waitFor();
+      await p.getByText(/instalada · 3.2.1/).waitFor();
       assert.equal(
         await p.evaluate(() => localStorage.getItem("auau.poa.beta1")),
         original,

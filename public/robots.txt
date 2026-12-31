@@ -1,6 +1,2 @@
 User-agent: *
-Allow: /
-Disallow: /kit/
-Disallow: /campanha/kit.zip
-
-Sitemap: https://auaudestrouapp.vercel.app/sitemap.xml
+Disallow: /
