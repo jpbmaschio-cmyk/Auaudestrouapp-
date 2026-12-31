@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Nunito Variable";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2")
+    format("woff2");
+}
 * {
   box-sizing: border-box;
 }
@@ -1022,5 +1030,105 @@ dialog form .primary {
   }
   .grid .tags {
     flex-wrap: wrap;
+  }
+}
+.perks > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.perks > div + div {
+  border-top: var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.perks svg {
+  flex: none;
+  color: var(--green);
+  margin-top: 2px;
+}
+.perks p {
+  margin-top: 4px;
+}
+.planGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.planGrid article {
+  padding: 16px;
+}
+.planGrid strong,
+.ledger strong {
+  color: var(--green);
+  font-size: clamp(17px, 4vw, 24px);
+}
+.comparePlans small {
+  padding-top: 12px;
+  border-top: var(--line);
+  font-weight: 800;
+}
+.comparePlans .columns > div,
+.comparePlans .columns b {
+  text-align: left;
+  flex: 1;
+  font-weight: 600;
+}
+.comparePlans .columns b {
+  font-weight: 900;
+  color: var(--green);
+}
+.scenario label {
+  display: block;
+  font-weight: 750;
+  margin-top: 15px;
+}
+.scenario input {
+  margin: 6px 0;
+  padding: 12px;
+  border: var(--line);
+  border-radius: 12px;
+  background: transparent;
+}
+.ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12px, 3.45vw, 16px);
+  font-variant-numeric: tabular-nums;
+}
+.ledger :is(th, td) {
+  text-align: right;
+  border-bottom: var(--line);
+  padding: 10px 0;
+}
+.ledger th:first-child {
+  text-align: left;
+  text-transform: capitalize;
+}
+.ledger thead {
+  color: var(--green);
+}
+.dark .promo small {
+  color: #284941;
+}
+.promo h2 {
+  margin: 10px 0;
+}
+.promo .view + .view {
+  margin-top: 8px;
+}
+@media (max-width: 500px) {
+  .beta {
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .promo h2 {
+    font-size: 22px;
+  }
+  .planGrid article {
+    padding: 12px;
+  }
+  .ledger {
+    padding: 12px;
   }
 }

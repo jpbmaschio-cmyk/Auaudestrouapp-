@@ -1,4 +1,13 @@
 import {
+  Intro,
+  ComparePlans,
+  FAQ,
+  Support,
+  Legal,
+  Forecast,
+  fee,
+} from "./Commercial";
+import {
   CityMap,
   Tutorial,
   Help,
@@ -59,7 +68,7 @@ import {
   person,
   type State,
 } from "./data";
-import "@fontsource-variable/nunito";
+
 import "./style.css";
 type Values = Record<string, string>;
 function Form({
@@ -248,9 +257,15 @@ function App() {
     window.scrollTo(0, 0);
   }
   const dialog = useRef<HTMLDialogElement>(null);
+  const trail = useRef([location.hash.slice(1)]);
   useEffect(() => {
     function change() {
-      navigate(location.hash.slice(1));
+      const next = location.hash.slice(1);
+      const i = trail.current.indexOf(next);
+      if (!next) trail.current = [""];
+      else if (i >= 0) trail.current.length = i + 1;
+      else trail.current.push(next);
+      navigate(next);
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", change);
@@ -1006,6 +1021,8 @@ function App() {
         {link("registro", "Cadastrar novo tutor")}
         {link("admin", "Painel administrativo")}
         {link("planos", "Planos e preços")}
+        {link("anunciar", "Anunciar como adestrador")}
+        {link("suporte", "Suporte")}
         {link("ajuda", "Central de ajuda")}
         {link("dicas", "Dicas de adestramento")}
         {link("tutorial", "Tutorial interativo")}
@@ -1115,7 +1132,7 @@ function App() {
                   location.hash = "perfil/" + arg;
               }}
             >
-              <Field title="Nome do cão" k="name" />
+              <Field title="Nome fictício do cão" k="name" />
             </Form>
           </>
         );
@@ -1212,6 +1229,8 @@ function App() {
             <h2>Área do adestrador</h2>
             <div className="promo">
               <b>{pitch}</b>
+              <p>Sem comissão sobre as aulas.</p>
+              {link("anunciar", "Conhecer benefícios")}
               {link("proregistro", "Cadastrar profissional")}
             </div>
             <label>
@@ -1345,13 +1364,14 @@ function App() {
       case "proplano":
         return (
           <>
-            <h2>Plano profissional</h2>
+            <h2>Minha assinatura</h2>
+            <small>Simulação • {pro.name}</small>
             <article>
-              <strong>R$ 20,00 / mês</strong>
+              <strong>Plano profissional • {money(fee)} por mês</strong>
               <p>{pitch}</p>
               <p>
-                Perfil, agenda, clientes e mensagens incluídos. Simulação sem
-                pagamento ou renovação real.
+                Comissão de 0% sobre aulas. Nenhum pagamento ou renovação real.
+                Pausar oculta o perfil da busca sem excluir aulas.
               </p>
               <p>
                 {pro.paid ? "Plano ativo" : "Plano inativo"} • {status}
@@ -1363,6 +1383,8 @@ function App() {
                 {pro.paid ? "Pausar assinatura" : "Ativar assinatura"}
               </button>
             </article>
+            {link("assinatura", "Perguntas sobre a assinatura")}
+            {link("suporte", "Suporte")}
           </>
         );
       case "proservicos":
@@ -1494,6 +1516,8 @@ function App() {
   function administration() {
     const subs = pros.filter((t) => t.paid && t.active && t.approved).length;
     switch (page) {
+      case "adminreceitas":
+        return <Forecast active={subs} />;
       case "adminusers":
         return (
           <>
@@ -1609,11 +1633,12 @@ function App() {
               ["Tutores", users.length],
               ["Adestradores", pros.length],
               ["Assinaturas ativas", subs],
-              ["Receita mensal simulada", money(subs * 20)],
+              ["Receita mensal simulada", money(subs * fee)],
               ["Agendamentos", bookings.length],
               ["Aguardando aprovação", pros.filter((t) => !t.approved).length],
               ["Denúncias abertas", d.reports.filter((r) => !r.done).length],
             ])}
+            {link("adminreceitas", "Simulador e relatório de receitas")}
             {link("adminusers", "Cadastros de tutores")}
             {link("adminpros", "Profissionais e assinaturas")}
             {link("adminreports", "Denúncias")}
@@ -1783,86 +1808,70 @@ function App() {
         <>
           <Help />
           {link("planos", "Conheça os planos")}
+          {link("assinatura", "Dúvidas sobre a assinatura")}
+          {link("suporte", "Suporte")}
         </>
       );
-    if (page === "planos")
-      return (
-        <>
-          <h2>Planos do AUAUDESTROU</h2>
-          <article>
-            <small>Para tutores</small>
-            <h2>Grátis</h2>
-            <p>
-              Pesquise, compare perfis, cadastre seus cães e agende sem
-              mensalidade. Os preços por aula são ilustrativos.
-            </p>
-            {link("conta", "Conta do tutor")}
-          </article>
-          <article>
-            <small>Para adestradores</small>
-            <h2>R$ 20 por mês</h2>
-            <p>{pitch}</p>
-            <p>
-              Inclui perfil profissional, calendário, gestão de clientes e
-              estatísticas. A assinatura é simulada e não gera cobrança.
-            </p>
-            {link("proregistro", "Cadastrar profissional")}
-            {link("proplano", "Gerenciar assinatura simulada")}
-          </article>
-        </>
-      );
-
+    if (page === "planos") return <ComparePlans />;
+    if (page === "anunciar") return <Intro />;
+    if (page === "assinatura") return <FAQ />;
+    if (page === "suporte") return <Support />;
     if (page === "perfil") return profile();
     if (work && !pro.active && page !== "pro" && page !== "proregistro")
       return <p>Perfil desativado.</p>;
-    if (page === "legal")
-      return (
-        <>
-          <h2>Privacidade provisória</h2>
-          <p>
-            Esta demonstração armazena contas, cães, conversas e reservas no
-            navegador deste dispositivo. Quem acessar o mesmo navegador pode
-            visualizar e alterar os dados. Use somente dados inventados. Para
-            apagar os registros, limpe os dados deste site nas configurações do
-            navegador. A hospedagem pode processar registros técnicos de acesso.
-          </p>
-          <h2>Termos de uso provisórios</h2>
-          <p>
-            Todos os perfis, verificações, valores, mensagens, aulas e
-            avaliações são fictícios. O teste não contrata serviços, envia
-            pedidos a terceiros nem gera cobranças. Não informe dados pessoais
-            ou financeiros. Os dados podem ser perdidos ao trocar de dispositivo
-            ou limpar o armazenamento.
-          </p>
-        </>
-      );
+    if (page === "legal") return <Legal />;
     if (admin) return administration();
     if (work) return professionalPage();
     if (page === "conta") return account();
-    return tutor();
+    if (
+      [
+        "registro",
+        "ajustes",
+        "caes",
+        "alertas",
+        "mensagens",
+        "chat",
+        "agenda",
+      ].includes(page)
+    )
+      return tutor();
+    return (
+      <article>
+        <h2>Página não encontrada</h2>
+        {link("", "Voltar ao início")}
+      </article>
+    );
   }
-  const back = [
-    "mapa",
-    "tutorial",
-    "dicas",
-    "ideal",
-    "comparar",
-    "ajuda",
-  ].includes(page)
-    ? ""
-    : page === "perfil"
-      ? source
-      : page === "chat"
-        ? "perfil/" + id
-        : page === "prochat"
-          ? "proclientes"
-          : admin && page !== "admin"
-            ? "admin"
-            : work && page !== "pro"
-              ? "pro"
-              : page === "conta" || page === "agenda" || page === "pro"
-                ? ""
-                : "conta";
+  const fallback =
+    page === "assinatura"
+      ? "planos"
+      : page === "anunciar"
+        ? "pro"
+        : page === "suporte"
+          ? "ajuda"
+          : [
+                "mapa",
+                "tutorial",
+                "dicas",
+                "ideal",
+                "comparar",
+                "ajuda",
+              ].includes(page)
+            ? ""
+            : page === "perfil"
+              ? source
+              : page === "chat"
+                ? "perfil/" + id
+                : page === "prochat"
+                  ? "proclientes"
+                  : admin && page !== "admin"
+                    ? "admin"
+                    : work && page !== "pro"
+                      ? "pro"
+                      : page === "conta" || page === "agenda" || page === "pro"
+                        ? ""
+                        : "conta";
+  const back = trail.current.at(-2) ?? fallback;
   return (
     <>
       <header>
@@ -1892,9 +1901,9 @@ function App() {
           </a>
         </div>
       </header>
-      <main className="wrap" key={route}>
+      <main className="wrap" key={route} data-route={route}>
         <div className="beta">
-          1.1 • Demonstração • Perfis fictícios • Sem cobranças
+          1.2 BETA • Perfis fictícios • Assinaturas e agendamentos simulados
         </div>
         {!page || saved ? (
           home()
@@ -1913,6 +1922,8 @@ function App() {
             Ajuda
           </a>
           <a href="#planos">Planos</a>
+          <a href="#anunciar">Anunciar</a>
+          <a href="#suporte">Suporte</a>
           <a href="#legal">Privacidade e termos</a>
           <a href="#admin">Administração</a>
         </footer>

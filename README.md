@@ -1,4 +1,4 @@
-# AUAUDESTROU 1.1
+# AUAUDESTROU 1.2 BETA
 
 PWA de demonstração para Porto Alegre, RS. A interface usa React, TypeScript, Vite e recursos locais. Executa em hospedagem estática HTTPS sem API, chaves, Supabase ou conta do ChatGPT.
 
@@ -33,3 +33,10 @@ data.ts define os modelos, cidade, dados iniciais e a interface Repository. Para
 - Tutorial interativo, dicas de reforço positivo, ajuda e planos demonstrativos acessíveis pela conta.
 - Conta → Restaurar dados de demonstração exige confirmação. Repõe os exemplos na chave auau.poa.beta1 sem apagar o tema ou outras chaves do navegador. Dados existentes da BETA continuam disponíveis na mesma origem.
 - Segurança na hospedagem com restrições de conteúdo, permissões do navegador e política de referência. São medidas adicionais para a demonstração local. Não habilitam contas privadas reais.
+
+## Versão 1.2 BETA
+
+- Abra Adestrador → Conhecer benefícios para experimentar a apresentação. Planos compara os dois públicos. A FAQ, o suporte local e os textos legais são demonstrativos. Não há atendimento externo.
+- Em Administração → Simulador e relatório de receitas, o número de planos elegíveis inicia a projeção de janeiro. A variação líquida em unidades se aplica de fevereiro a dezembro, com piso zero. A receita não inclui aulas. A simulação não altera os cadastros.
+- Para reproduzir os testes adicionais, após npm ci e npm run build instale os navegadores e dependências do Playwright com npx playwright install --with-deps chromium webkit. Rode npm test e npm run test:release. O segundo comando usa a porta 4193 e um perfil temporário para instalar e remover a PWA no Chromium. A configuração de janela independente é explícita no teste. A emulação de navegadores móveis não cobre a instalação em dispositivos físicos.
+- Consulte RELATORIO-1.2.md para o escopo e as limitações do teste.
