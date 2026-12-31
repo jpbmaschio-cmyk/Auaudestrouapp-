@@ -76,6 +76,95 @@ try {
     await el(".grid").waitFor();
     assert.equal(await el(".grid article").count(), 2);
     await page.context().setOffline(false);
+    await go("");
+    await button("Modo escuro");
+    await page.reload();
+    await el("html.dark").waitFor();
+    await fit();
+    await page.screenshot({ path: "/tmp/dark" + width + ".png" });
+    await button("Modo claro");
+    await click('[href="#mapa"]');
+    await el(".citymap").waitFor();
+    assert.equal(await el(".citymap button").count(), 15);
+    assert.equal(
+      (await el(".citymap button").allTextContents()).reduce(
+        (n, s) => n + Number(s),
+        0,
+      ),
+      30,
+    );
+    await click(".citymap button");
+    await fit();
+    assert.equal(await el("section article").count(), 2);
+    await page.screenshot({ path: "/tmp/map" + width + ".png" });
+    await go("");
+    for (let j = 0; j < 4; j++) await el(".compare").nth(j).click();
+    assert.equal(await el(".compare[aria-pressed=true]").count(), 3);
+    await go("comparar");
+    assert.equal(await el(".columns").first().locator("a").count(), 3);
+    await fit();
+    await click(".columns button");
+    assert.equal(await el(".columns").first().locator("a").count(), 2);
+    await button("Limpar comparação");
+    await go("ideal");
+    await el("[name=area]").selectOption("Moinhos de Vento");
+    await el("[name=period]").selectOption("Manhã");
+    await el("[name=budget]").selectOption("Até R$ 80");
+    await button("Ver recomendações");
+    await el(".match").first().waitFor();
+    assert.match(await el(".match").first().innerText(), /Rafael Prado/);
+    await button("Refazer questionário");
+    await el("[name=period]").selectOption("Noite");
+    await button("Ver recomendações");
+    await page.getByText(/Nenhum perfil com vaga/).waitFor();
+    await go("ajuda");
+    await click("summary");
+    await el("details[open]").waitFor();
+    await click('a[href="#tutorial"]');
+    await button("Obediência");
+    await button("Continuar");
+    await button("Favoritar exemplo");
+    await button("Continuar");
+    await button("Ver adestradores");
+    await el(".grid").waitFor();
+    assert.equal(await el(".grid article").count(), 10);
+    await go("dicas");
+    assert.equal(await el("section article").count(), 6);
+    await click("section article button");
+    await el(".grid").waitFor();
+    assert.equal(
+      await el(".chips button[aria-pressed=true]").innerText(),
+      "Filhotes",
+    );
+    await button("Limpar filtros");
+    await button("Filtros");
+    await el("[name=experience]").selectOption("5 anos");
+    await el("[name=order]").selectOption("Menor preço");
+    await el("[name=period]").selectOption("Manhã");
+    const data = await db();
+    const date = data.pros[0].slots[0].slice(0, 10);
+    await el("[name=date]").fill(date);
+    await button("Aplicar filtros");
+    const expected = data.pros
+      .filter((t) => t.years >= 5)
+      .sort((a, b) => a.services[0].price - b.services[0].price);
+    assert.deepEqual(
+      await el(".grid strong").allTextContents(),
+      expected.map((t) => t.name),
+    );
+    await button("Limpar filtros");
+    await go("planos");
+    await page.getByText("Grátis", { exact: true }).waitFor();
+    await page.getByText("R$ 20 por mês", { exact: true }).waitFor();
+    await go("conta");
+    await button("Restaurar dados de demonstração");
+    await button("Cancelar");
+    assert.equal((await db()).users[0].favorites.length, 2);
+    await button("Restaurar dados de demonstração");
+    await button("Confirmar restauração");
+    await el(".grid").waitFor();
+    assert.equal((await db()).users[0].favorites.length, 1);
+    assert.equal((await db()).bookings.length, 3);
     if (width === 390) {
       await go("agenda");
       await fill("text", "Aula excelente");

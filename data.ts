@@ -144,6 +144,26 @@ export const repository: Repository = {
     const raw = localStorage.getItem("auau.poa.beta1");
     if (!raw) return seed();
     const data: State = JSON.parse(raw);
+    if (
+      !data?.users?.[data.u] ||
+      !data.pros?.[data.p] ||
+      ![
+        data.users,
+        data.pros,
+        data.reviews,
+        data.bookings,
+        data.alerts,
+        data.messages,
+        data.reports,
+      ].every(Array.isArray) ||
+      !data.pros.every(
+        (t) =>
+          t.services?.length &&
+          Array.isArray(t.slots) &&
+          Array.isArray(t.skills),
+      )
+    )
+      throw new Error("Dados locais inválidos");
     // Avance a agenda de exemplo sem repor horários removidos pelo profissional.
     if (data.seedDate && data.seedDate < day()) {
       const until = day(8);

@@ -1,3 +1,25 @@
+import {
+  CityMap,
+  Tutorial,
+  Help,
+  Tips,
+  Quiz,
+  periods,
+  matchesPeriod,
+  ceiling,
+  type Answers,
+} from "./Explore";
+import { useMemo } from "react";
+import {
+  Map as MapIcon,
+  Sun,
+  Moon,
+  Scale,
+  BookOpen,
+  Sparkles,
+  CircleHelp,
+  Compass,
+} from "lucide-react";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
@@ -57,7 +79,7 @@ function Form({
         const v = Object.fromEntries(
           Array.from(new FormData(f), ([k, x]) => [k, String(x).trim()]),
         );
-        if (Object.values(v).includes("")) {
+        if (Object.entries(v).some(([k, value]) => k !== "date" && !value)) {
           alert("Preencha todos os campos.");
           return;
         }
@@ -178,7 +200,15 @@ function Avatar({ i }: { i: number }) {
 }
 const labelSlot = (s: string) =>
   dateLabel(s.slice(0, 10)) + " às " + s.slice(11);
-const empty = { bairro: "Todos", nota: "Todas", preco: "Qualquer" };
+const empty = {
+  bairro: "Todos",
+  nota: "Todas",
+  preco: "Qualquer",
+  experience: "Qualquer",
+  period: "Qualquer",
+  order: "Destaques",
+  date: "",
+};
 function App() {
   const [d, set] = useState(() => {
       try {
@@ -194,6 +224,29 @@ function App() {
     [q, query] = useState(""),
     [tag, choose] = useState(""),
     [filters, filter] = useState(empty);
+  const [selection, select] = useState<number[]>([]),
+    [district, pick] = useState(""),
+    [answers, answer] = useState<Answers | null>(null);
+  const [dark, theme] = useState(() => {
+    try {
+      return localStorage.getItem("auau.theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    try {
+      localStorage.setItem("auau.theme", dark ? "dark" : "light");
+    } catch {}
+  }, [dark]);
+  const restore = useRef<HTMLDialogElement>(null);
+  function start(s: string) {
+    reset();
+    choose(s);
+    location.hash = "";
+    window.scrollTo(0, 0);
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     function change() {
@@ -225,11 +278,21 @@ function App() {
   }
   useEffect(() => {
     function sync(e: StorageEvent) {
-      if (e.key === "auau.poa.beta1") set(repository.load());
+      if (e.key === "auau.poa.beta1") {
+        try {
+          set(repository.load());
+        } catch {
+          tell("Não foi possível ler os dados desta aba.");
+        }
+      }
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
+  useEffect(() => {
+    answer(null);
+    select([]);
+  }, [d.u, d.logged]);
   const [page, arg, source] = route.split("/"),
     id = Number(arg),
     { users, pros, u, p, bookings } = d,
@@ -243,51 +306,73 @@ function App() {
     query("");
     choose("");
     filter(empty);
+    pick("");
   };
-  const reviews = (i: number) =>
-    d.reviews.filter((r) => r.p === i && r.visible);
-  function rating(i: number) {
-    const list = reviews(i);
-    return list.reduce((a, b) => a + b.stars, 0) / (list.length || 1);
-  }
-  const price = (i: number) =>
-    Math.min(...pros[i].services.map((s) => s.price));
+  const index = useMemo(() => {
+    const groups = pros.map(() => [] as State["reviews"]);
+    for (const r of d.reviews) if (r.visible) groups[r.p]?.push(r);
+    return pros.map((t, i) => ({
+      reviews: groups[i],
+      rating:
+        groups[i].reduce((a, b) => a + b.stars, 0) / (groups[i].length || 1),
+      price: Math.min(...t.services.map((s) => s.price)),
+      text: norm(
+        [t.name, t.area, ...t.skills, ...t.services.map((s) => s.title)].join(
+          " ",
+        ),
+      ),
+    }));
+  }, [pros, d.reviews]);
+  const reviews = (i: number) => index[i].reviews,
+    rating = (i: number) => index[i].rating,
+    price = (i: number) => index[i].price;
   const live = (i: number) =>
-    pros[i]?.active && pros[i].approved && pros[i].paid;
+    pros[i]?.active &&
+    pros[i].approved &&
+    pros[i].paid &&
+    pros[i].city === city.id;
+  const chosen = selection.filter(live);
+  function toggle(i: number) {
+    if (!chosen.includes(i) && chosen.length === 3) {
+      tell("Limite de três. Remova um perfil para trocar.");
+      return;
+    }
+    select(chosen.includes(i) ? chosen.filter((v) => v !== i) : [...chosen, i]);
+  }
   const filtered =
-    q ||
-    tag ||
-    filters.bairro !== "Todos" ||
-    filters.nota !== "Todas" ||
-    filters.preco !== "Qualquer";
-  const max = Number(filters.preco.split(" ").pop()) || Infinity;
+    q || tag || JSON.stringify(filters) !== JSON.stringify(empty);
+  const words = norm(q).split(/\s+/);
   const results = pros
     .map((_, i) => i)
     .filter((i) => {
       const t = pros[i];
       return (
         live(i) &&
-        t.city === city.id &&
         (saved
           ? user.favorites.includes(i)
           : (!tag || t.skills.includes(tag)) &&
             (filters.bairro === "Todos" || filters.bairro === t.area) &&
-            price(i) <= max &&
+            price(i) <= ceiling(filters.preco) &&
             rating(i) >= (parseFloat(filters.nota.replace(",", ".")) || 0) &&
-            norm(q)
-              .split(/\s+/)
-              .every((w) =>
-                norm(
-                  [
-                    t.name,
-                    t.area,
-                    ...t.skills,
-                    ...t.services.map((s) => s.title),
-                  ].join(" "),
-                ).includes(w),
-              ))
+            t.years >= (parseInt(filters.experience) || 0) &&
+            ((!filters.date && filters.period === "Qualquer") ||
+              available(i).some(
+                (s) =>
+                  s.startsWith(filters.date) &&
+                  matchesPeriod(s, filters.period),
+              )) &&
+            words.every((w) => index[i].text.includes(w)))
       );
-    });
+    })
+    .sort((a, b) =>
+      filters.order === "Menor preço"
+        ? price(a) - price(b)
+        : filters.order === "Melhor nota"
+          ? rating(b) - rating(a)
+          : filters.order === "Mais experiência"
+            ? pros[b].years - pros[a].years
+            : 0,
+    );
   const login = (
     <article>
       <h2>Entre para continuar</h2>
@@ -354,6 +439,23 @@ function App() {
         <small>
           <b>A partir de {money(price(i))}</b> · {t.years} anos de experiência
         </small>
+        <div className="compareLine">
+          <button
+            className="compare"
+            aria-pressed={chosen.includes(i)}
+            aria-label={
+              (chosen.includes(i) ? "Remover da comparação: " : "Comparar: ") +
+              t.name
+            }
+            onClick={() => toggle(i)}
+          >
+            <Scale size={16} />
+            {chosen.includes(i) ? "Selecionado" : "Comparar"}
+          </button>
+          {chosen.length > 0 && (
+            <a href="#comparar">Ver comparação ({chosen.length})</a>
+          )}
+        </div>
         {detail ? (
           <p>{t.bio}</p>
         ) : (
@@ -376,6 +478,28 @@ function App() {
                 <em>ideal para seu cão</em>
               </h1>
               <p>Conecte-se com profissionais de Porto Alegre.</p>
+            </div>
+            <div className="quick">
+              <a href="#ideal">
+                <Sparkles />
+                Encontrar meu adestrador
+              </a>
+              <a href="#mapa">
+                <MapIcon />
+                Mapa
+              </a>
+              <a href="#comparar">
+                <Scale />
+                Comparar{chosen.length ? " (" + chosen.length + ")" : ""}
+              </a>
+              <a href="#dicas">
+                <BookOpen />
+                Dicas
+              </a>
+              <a href="#tutorial">
+                <Compass />
+                Tutorial
+              </a>
             </div>
             <div className="search">
               <label>
@@ -428,7 +552,16 @@ function App() {
                 key={JSON.stringify(filters) + tag}
                 label="Aplicar filtros"
                 save={(v) => {
-                  filter({ bairro: v.bairro, nota: v.nota, preco: v.preco });
+                  filter({
+                    bairro: v.bairro,
+                    nota: v.nota,
+                    preco: v.preco,
+                    period: v.period,
+                    experience: v.experience,
+                    order: v.order,
+                    date: v.date || "",
+                  });
+                  pick("");
                   choose(v.tag === "Todas" ? "" : v.tag);
                   dialog.current?.close();
                 }}
@@ -472,6 +605,38 @@ function App() {
                   k="nota"
                   items={["Todas", "4,5", "4,8", "5"]}
                   value={filters.nota}
+                />
+                <Pick
+                  title="Experiência mínima"
+                  k="experience"
+                  items={["Qualquer", "3 anos", "5 anos", "10 anos"]}
+                  value={filters.experience}
+                />
+                <Pick
+                  title="Turno disponível"
+                  k="period"
+                  items={periods}
+                  value={filters.period}
+                />
+                <label>
+                  Data disponível (opcional)
+                  <input
+                    type="date"
+                    min={day()}
+                    name="date"
+                    defaultValue={filters.date}
+                  />
+                </label>
+                <Pick
+                  title="Ordenar por"
+                  k="order"
+                  items={[
+                    "Destaques",
+                    "Menor preço",
+                    "Melhor nota",
+                    "Mais experiência",
+                  ]}
+                  value={filters.order}
                 />
               </Form>
             </dialog>
@@ -522,6 +687,13 @@ function App() {
     if (!live(id)) return <p>Perfil indisponível.</p>;
     const t = pros[id],
       slots = available(id),
+      hint = source === "ideal" ? answers : null,
+      suggestedSlot = slots.find((s) =>
+        hint
+          ? matchesPeriod(s, hint.period)
+          : s.startsWith(filters.date) && matchesPeriod(s, filters.period),
+      ),
+      suggestedService = t.services.findIndex((s) => s.price === price(id)),
       services = t.services.map((s) => s.title + " • " + money(s.price));
     return (
       <>
@@ -583,12 +755,18 @@ function App() {
                     location.hash = "agenda";
                 }}
               >
-                <Pick title="Cão" k="dog" items={user.dogs} />
-                <Pick title="Serviço" k="service" items={services} />
+                <Pick title="Cão" k="dog" items={user.dogs} value={hint?.dog} />
+                <Pick
+                  title="Serviço"
+                  k="service"
+                  items={services}
+                  value={services[suggestedService]}
+                />
                 <Pick
                   title="Data e horário"
                   k="slot"
                   items={slots.map(labelSlot)}
+                  value={suggestedSlot ? labelSlot(suggestedSlot) : undefined}
                 />
               </Form>
             )}
@@ -827,7 +1005,40 @@ function App() {
         )}
         {link("registro", "Cadastrar novo tutor")}
         {link("admin", "Painel administrativo")}
+        {link("planos", "Planos e preços")}
+        {link("ajuda", "Central de ajuda")}
+        {link("dicas", "Dicas de adestramento")}
+        {link("tutorial", "Tutorial interativo")}
         {link("legal", "Privacidade e termos de uso")}
+        <button onClick={() => restore.current?.showModal()}>
+          Restaurar dados de demonstração
+        </button>
+        <dialog ref={restore} aria-label="Restaurar demonstração">
+          <article>
+            <h2>Restaurar demonstração?</h2>
+            <p>
+              Isso apaga cadastros, reservas, mensagens, favoritos e alterações
+              deste navegador. O tema será mantido. Não é possível desfazer.
+            </p>
+            <div className="actions">
+              <button onClick={() => restore.current?.close()}>Cancelar</button>
+              <button
+                onClick={() => {
+                  restore.current?.close();
+                  update(
+                    (x) => Object.assign(x, seed()),
+                    "Dados de demonstração restaurados",
+                  );
+                  select([]);
+                  answer(null);
+                  start("");
+                }}
+              >
+                Confirmar restauração
+              </button>
+            </div>
+          </article>
+        </dialog>
       </>
     );
   }
@@ -1413,6 +1624,194 @@ function App() {
     }
   }
   function content() {
+    if (page === "mapa") {
+      const listed = results.filter(
+        (i) => !district || pros[i].area === district,
+      );
+      return (
+        <>
+          <CityMap
+            counts={areas.map(
+              (a) => results.filter((i) => pros[i].area === a).length,
+            )}
+            area={district}
+            pick={pick}
+          />
+          {filtered && <button onClick={reset}>Limpar filtros da busca</button>}
+          <h2>
+            {district || "Toda a cidade"} · {listed.length}
+          </h2>
+          {!listed.length && (
+            <p>Não há perfis nestes filtros. Escolha outro bairro.</p>
+          )}
+          {listed.map((i) => card(i))}
+        </>
+      );
+    }
+    if (page === "comparar") {
+      const rows: [string, (i: number) => string][] = [
+        ["Bairro", (i) => pros[i].area],
+        ["A partir de", (i) => money(price(i))],
+        [
+          "Avaliação",
+          (i) =>
+            rating(i)
+              ? rating(i).toFixed(1).replace(".", ",") +
+                " ★ (" +
+                reviews(i).length +
+                ")"
+              : "Sem nota",
+        ],
+        ["Experiência", (i) => pros[i].years + " anos"],
+        ["Especialidades", (i) => pros[i].skills.join(" • ")],
+        [
+          "Serviços",
+          (i) =>
+            pros[i].services
+              .map((s) => s.title + " " + money(s.price))
+              .join(" • "),
+        ],
+        [
+          "Próxima vaga",
+          (i) =>
+            available(i)[0] ? labelSlot(available(i)[0]) : "Sem horários",
+        ],
+      ];
+      return (
+        <>
+          <h2>Comparar adestradores</h2>
+          <p>Marque até três perfis na busca para comparar lado a lado.</p>
+          {chosen.length > 0 && (
+            <article className="comparison">
+              <div className="columns">
+                {chosen.map((i) => (
+                  <div key={i}>
+                    <Avatar i={i} />
+                    <a href={"#perfil/" + i + "/comparar"}>{pros[i].name}</a>
+                    <button
+                      aria-label={"Remover " + pros[i].name}
+                      onClick={() => toggle(i)}
+                    >
+                      Remover
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {rows.map(([label, value]) => (
+                <div key={label}>
+                  <small>{label}</small>
+                  <div className="columns">
+                    {chosen.map((i) => (
+                      <div key={i}>{value(i)}</div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </article>
+          )}
+          {link("", "Voltar à busca")}
+          {chosen.length > 0 && (
+            <button onClick={() => select([])}>Limpar comparação</button>
+          )}
+        </>
+      );
+    }
+    if (page === "ideal") {
+      if (!answers)
+        return (
+          <>
+            <h2>Qual adestrador combina com seu cão?</h2>
+            <p>Escolha as preferências para esta aula de demonstração.</p>
+            <Quiz
+              dogs={logged ? user.dogs : []}
+              submit={(a) => {
+                answer(a);
+                window.scrollTo(0, 0);
+              }}
+            />
+          </>
+        );
+      const a = answers;
+      const matches = pros
+        .map((_, i) => i)
+        .filter(
+          (i) =>
+            live(i) &&
+            pros[i].skills.includes(a.goal) &&
+            price(i) <= ceiling(a.budget) &&
+            available(i).some((s) => matchesPeriod(s, a.period)),
+        )
+        .sort(
+          (i, j) =>
+            Number(pros[j].area === a.area) - Number(pros[i].area === a.area) ||
+            rating(j) - rating(i) ||
+            price(i) - price(j),
+        )
+        .slice(0, 3);
+      return (
+        <>
+          <h2>Recomendações para {a.dog}</h2>
+          <p>
+            {a.goal} • Preço: {a.budget} • Turno: {a.period}. Priorizamos o
+            bairro preferido, depois a nota e o menor preço.
+          </p>
+          <button onClick={() => answer(null)}>Refazer questionário</button>
+          {!matches.length && (
+            <p>
+              Nenhum perfil com vaga atende a todas as preferências. Experimente
+              outro turno ou orçamento.
+            </p>
+          )}
+          {matches.map((i) => (
+            <div className="match" key={i}>
+              <small>
+                {pros[i].area === a.area ? "No bairro escolhido • " : ""}Vaga em{" "}
+                {labelSlot(
+                  available(i).find((s) => matchesPeriod(s, a.period))!,
+                )}
+              </small>
+              {card(i)}
+            </div>
+          ))}
+        </>
+      );
+    }
+    if (page === "tutorial") return <Tutorial start={start} />;
+    if (page === "dicas") return <Tips search={start} />;
+    if (page === "ajuda")
+      return (
+        <>
+          <Help />
+          {link("planos", "Conheça os planos")}
+        </>
+      );
+    if (page === "planos")
+      return (
+        <>
+          <h2>Planos do AUAUDESTROU</h2>
+          <article>
+            <small>Para tutores</small>
+            <h2>Grátis</h2>
+            <p>
+              Pesquise, compare perfis, cadastre seus cães e agende sem
+              mensalidade. Os preços por aula são ilustrativos.
+            </p>
+            {link("conta", "Conta do tutor")}
+          </article>
+          <article>
+            <small>Para adestradores</small>
+            <h2>R$ 20 por mês</h2>
+            <p>{pitch}</p>
+            <p>
+              Inclui perfil profissional, calendário, gestão de clientes e
+              estatísticas. A assinatura é simulada e não gera cobrança.
+            </p>
+            {link("proregistro", "Cadastrar profissional")}
+            {link("proplano", "Gerenciar assinatura simulada")}
+          </article>
+        </>
+      );
+
     if (page === "perfil") return profile();
     if (work && !pro.active && page !== "pro" && page !== "proregistro")
       return <p>Perfil desativado.</p>;
@@ -1442,8 +1841,16 @@ function App() {
     if (page === "conta") return account();
     return tutor();
   }
-  const back =
-    page === "perfil"
+  const back = [
+    "mapa",
+    "tutorial",
+    "dicas",
+    "ideal",
+    "comparar",
+    "ajuda",
+  ].includes(page)
+    ? ""
+    : page === "perfil"
       ? source
       : page === "chat"
         ? "perfil/" + id
@@ -1472,15 +1879,22 @@ function App() {
             <MapPin size={18} />
             {city.label}
           </small>
+          <button
+            className="mode"
+            aria-label={dark ? "Modo claro" : "Modo escuro"}
+            onClick={() => theme(!dark)}
+          >
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
           <a className="bell" aria-label="Notificações" href="#alertas">
             <Bell size={21} />
             {logged && d.alerts.some((a) => a.u === u) && <i />}
           </a>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" key={route}>
         <div className="beta">
-          1.0 BETA • Demonstração com dados fictícios • Sem cobranças
+          1.1 • Demonstração • Perfis fictícios • Sem cobranças
         </div>
         {!page || saved ? (
           home()
@@ -1494,6 +1908,11 @@ function App() {
           </section>
         )}
         <footer>
+          <a href="#ajuda">
+            <CircleHelp size={17} />
+            Ajuda
+          </a>
+          <a href="#planos">Planos</a>
           <a href="#legal">Privacidade e termos</a>
           <a href="#admin">Administração</a>
         </footer>

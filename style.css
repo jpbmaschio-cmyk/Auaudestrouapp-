@@ -661,3 +661,366 @@ nav {
     padding: 5px;
   }
 }
+
+/* Exploração e preferências da versão 1.1 */
+.mode {
+  justify-content: center;
+  width: 34px;
+  height: 38px;
+}
+.quick,
+.compareLine,
+.columns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quick {
+  flex-wrap: wrap;
+  margin: 16px 0;
+  gap: 10px 24px;
+}
+.quick a {
+  font-size: 15px;
+  gap: 6px;
+  min-height: 36px;
+}
+.quick svg {
+  width: 18px;
+}
+.quick a:first-child {
+  background: #dcefe6;
+  padding: 6px 14px;
+  border-radius: 12px;
+  color: #00634e;
+}
+.compareLine {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 4px;
+}
+.compareLine .compare {
+  padding: 7px 9px;
+  color: var(--green);
+  border-radius: 10px;
+  background: none;
+  border: var(--line);
+}
+.compareLine .compare[aria-pressed="true"],
+.tour button[aria-pressed="true"],
+.tour .actions button.primary {
+  background: #006954;
+  color: white;
+}
+section .compareLine > * {
+  margin: 0;
+}
+.grid article {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 285px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+section .citymap {
+  position: relative;
+  aspect-ratio: 400/390;
+  border-radius: 22px;
+  overflow: hidden;
+  border: var(--line);
+}
+.citymap svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+section .citymap button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  border-radius: 50%;
+  background: #006954;
+  color: white;
+  border: 2px solid white;
+  width: clamp(27px, 8.6vw, 40px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  justify-content: center;
+  box-shadow: 0 3px 7px #17493350;
+}
+section .citymap button[aria-pressed="true"] {
+  background: #a13b13;
+  outline: 3px solid #ffc776;
+}
+.comparison {
+  padding: 14px;
+}
+.comparison small {
+  padding-top: 10px;
+  border-top: var(--line);
+}
+.columns {
+  align-items: start;
+  margin: 7px 0;
+  gap: 6px;
+}
+.columns > div {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.columns button {
+  padding: 5px 0;
+  background: none;
+  color: var(--green);
+  font-size: 13px;
+}
+.columns a {
+  min-height: 46px;
+}
+.match > small {
+  padding: 10px 6px;
+  color: var(--green);
+}
+details {
+  padding: 16px;
+  border-radius: 14px;
+  background: white;
+  border: var(--line);
+}
+summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+details p {
+  padding-top: 10px;
+}
+.tour progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.tour button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+dialog {
+  max-height: 86dvh;
+  overscroll-behavior: contain;
+}
+dialog form {
+  display: grid;
+  gap: 8px;
+}
+dialog form label {
+  margin: 0;
+}
+dialog form select,
+dialog form input {
+  height: 44px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+dialog form .heading {
+  margin: 0;
+}
+dialog form .primary {
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .quick {
+    gap: 4px 15px;
+    justify-content: space-between;
+    margin: 10px 0;
+  }
+  .quick a {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .quick a:first-child {
+    width: 100%;
+    justify-content: center;
+  }
+  .quick svg {
+    width: 16px;
+  }
+  .search {
+    margin-top: 8px;
+  }
+  .columns {
+    font-size: 14px;
+  }
+  header .wrap {
+    gap: 1px;
+  }
+  header .mode {
+    width: 29px;
+  }
+}
+@media (max-width: 385px) {
+  .quick {
+    gap: 3px;
+  }
+  .columns,
+  .columns button {
+    font-size: 12px;
+  }
+  .comparison {
+    padding: 9px;
+  }
+  .columns .avatar {
+    width: 44px;
+  }
+}
+@media (max-width: 345px) {
+  header small {
+    font-size: 10px;
+  }
+  .quick a {
+    font-size: 12px;
+  }
+  .brand img {
+    width: 22px;
+  }
+  .brand {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes arrive {
+    from {
+      opacity: 0.25;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  main.wrap,
+  dialog[open] {
+    animation: arrive 0.2s ease-out;
+  }
+  button,
+  a,
+  nav svg {
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease,
+      transform 0.16s ease;
+  }
+  nav a[aria-current] svg {
+    transform: translateY(-2px);
+  }
+  button:active:not(.citymap button),
+  a:active {
+    transform: scale(0.98);
+  }
+}
+.dark {
+  color-scheme: dark;
+}
+.dark body {
+  background: #0c211e;
+  color: #f3f8f4;
+  --green: #87e2bf;
+  --line: 1px solid #38544d;
+}
+.dark
+  :is(
+    header,
+    nav,
+    article,
+    form,
+    dialog,
+    details,
+    .search label,
+    section .view,
+    .chips button,
+    input,
+    select
+  ) {
+  background-color: #183530;
+  color: #f3f8f4;
+}
+.dark :is(small, .beta, p, nav a, .heart) {
+  color: #c1d6ce;
+}
+.dark b {
+  color: inherit;
+}
+.dark
+  :is(
+    .primary,
+    .chips button[aria-pressed="true"],
+    .compareLine .compare[aria-pressed="true"]
+  ) {
+  background: #096953;
+  color: white;
+}
+.dark :is(.promo, .hero) {
+  color: #193a35;
+  --green: #006954;
+}
+.dark :is(.promo, .hero) p,
+.dark :is(.mine, .theirs) {
+  color: #1c4239;
+}
+.dark .promo .view {
+  background: #fff8eb;
+  color: #006954;
+}
+.dark .heart[aria-pressed="true"] {
+  color: #ff9b7c;
+}
+.dark nav a[aria-current] {
+  color: var(--green);
+}
+.dark nav a[aria-current] svg {
+  fill: #236c5a;
+}
+.dark .columns button {
+  color: var(--green);
+}
+.dark .citymap svg {
+  filter: brightness(0.78);
+}
+.dark .chips button:not([aria-pressed="true"]) {
+  color: #def0e9;
+  background: #183530;
+}
+.dark .quick a:not(:first-child),
+.dark .compareLine a,
+.dark .compareLine .compare:not([aria-pressed="true"]) {
+  color: #99f0ce;
+}
+.dark .search input::placeholder {
+  color: #bccfc9;
+}
+.dark .search label {
+  background: #183530;
+}
+.dark .promo b {
+  color: #193a35;
+}
+.dark input[type="date"] {
+  min-height: 44px;
+}
+.columns a {
+  justify-content: center;
+}
+.columns > div {
+  text-align: center;
+}
+.columns button {
+  margin: auto;
+}
+@media (max-width: 450px) {
+  .comparison .columns > div {
+    font-size: 13px;
+  }
+  .grid .tags {
+    flex-wrap: wrap;
+  }
+}

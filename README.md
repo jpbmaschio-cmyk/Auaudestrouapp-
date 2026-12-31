@@ -1,4 +1,4 @@
-# AUAUDESTROU 1.0 BETA
+# AUAUDESTROU 1.1
 
 PWA de demonstração para Porto Alegre, RS. A interface usa React, TypeScript, Vite e recursos locais. Executa em hospedagem estática HTTPS sem API, chaves, Supabase ou conta do ChatGPT.
 
@@ -24,3 +24,12 @@ data.ts define os modelos, cidade, dados iniciais e a interface Repository. Para
 4. Alternativa com implantação automática no Cloudflare Pages: crie um projeto do tipo Connect to Git, autorize o repositório privado, escolha main, comando npm run build e diretório dist. Projetos Direct Upload e Git são modalidades diferentes.
 5. Na Vercel, abra https://vercel.com/new, conecte GitHub, autorize Auaudestrouapp-, escolha Import, Vite e Deploy. vercel.json define build e saída. Confira se a URL de produção abre em aba privada sem login. Verifique os termos do plano escolhido antes de qualquer uso comercial.
 6. No Safari, abra a URL HTTPS de produção e toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Ative Abrir como App da Web se disponível. No Android, use o menu do Chrome → Instalar aplicativo. Abra online antes de testar offline.
+
+## Novidades da versão 1.1
+
+- Mapa local ilustrativo de Porto Alegre com 15 bairros. Os números acompanham a busca e os filtros. Não há geolocalização.
+- Comparação de até três perfis ativos, com preços, serviços e próxima vaga. O questionário considera objetivo, faixa de preço e turno disponível. A ordem favorece o bairro escolhido, a nota e o preço.
+- Na página inicial, use o ícone de lua ou sol para alternar o tema. A preferência fica em auau.theme. O aplicativo respeita a opção de reduzir movimento do sistema.
+- Tutorial interativo, dicas de reforço positivo, ajuda e planos demonstrativos acessíveis pela conta.
+- Conta → Restaurar dados de demonstração exige confirmação. Repõe os exemplos na chave auau.poa.beta1 sem apagar o tema ou outras chaves do navegador. Dados existentes da BETA continuam disponíveis na mesma origem.
+- Segurança na hospedagem com restrições de conteúdo, permissões do navegador e política de referência. São medidas adicionais para a demonstração local. Não habilitam contas privadas reais.
