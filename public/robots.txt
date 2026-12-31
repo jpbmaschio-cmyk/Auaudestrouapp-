@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://auaudestrouapp.vercel.app/sitemap.xml

@@ -1,11 +1,16 @@
 import { VitePWA } from "vite-plugin-pwa";
 export default {
   base: "./",
+  build: { rollupOptions: { input: ["index.html", "conheca.html"] } },
   plugins: [
     VitePWA({
       manifestFilename: "manifest.json",
       registerType: "autoUpdate",
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"] },
+      workbox: {
+        navigateFallbackDenylist: [/^\/conheca\.html/],
+        globIgnores: ["divulgacao/**"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+      },
       manifest: {
         name: "AUAUDESTROU",
         short_name: "AUAUDESTROU",

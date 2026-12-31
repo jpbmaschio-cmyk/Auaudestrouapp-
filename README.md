@@ -1,4 +1,4 @@
-# AUAUDESTROU 1.2 BETA
+# AUAUDESTROU 2.0 BETA
 
 PWA de demonstração para Porto Alegre, RS. A interface usa React, TypeScript, Vite e recursos locais. Executa em hospedagem estática HTTPS sem API, chaves, Supabase ou conta do ChatGPT.
 
@@ -40,3 +40,13 @@ data.ts define os modelos, cidade, dados iniciais e a interface Repository. Para
 - Em Administração → Simulador e relatório de receitas, o número de planos elegíveis inicia a projeção de janeiro. A variação líquida em unidades se aplica de fevereiro a dezembro, com piso zero. A receita não inclui aulas. A simulação não altera os cadastros.
 - Para reproduzir os testes adicionais, após npm ci e npm run build instale os navegadores e dependências do Playwright com npx playwright install --with-deps chromium webkit. Rode npm test e npm run test:release. O segundo comando usa a porta 4193 e um perfil temporário para instalar e remover a PWA no Chromium. A configuração de janela independente é explícita no teste. A emulação de navegadores móveis não cobre a instalação em dispositivos físicos.
 - Consulte RELATORIO-1.2.md para o escopo e as limitações do teste.
+
+## Lançamento 2.0 BETA
+
+O endereço oficial permanece https://auaudestrouapp.vercel.app/. A página comercial em /conheca.html é gerada no mesmo build estático. A página inicial continua abrindo a busca. O link do WhatsApp abre uma mensagem editável com o endereço oficial, sem destinatário predefinido nem envio automático. O aplicativo não solicita informações de contato.
+
+- O QR Code e as imagens PNG são locais. Para regenerar o kit, rode npm run materiais com Chromium instalado. O script verifica se os cinco códigos são legíveis e apontam para o endereço oficial.
+- O service worker inclui a página comercial e o QR Code. As quatro peças em /divulgacao/ são baixadas sob demanda com internet.
+- O site contém metadados por página, títulos, descrição, URL canônica, cartão de compartilhamento, JSON-LD, sitemap.xml e robots.txt. Não foram criados dados estruturados de pessoas ou avaliações fictícias.
+- Após npm run build, rode npm test, npm run test:release e npm run test:marketing. A última suíte usa a porta 4189 e verifica os códigos, metadados, link de compartilhamento, navegação offline e adaptação ao tamanho de tela. Não envia mensagens.
+- Nenhum pagamento, serviço financeiro, armazenamento externo ou campanha automática foi implementado.

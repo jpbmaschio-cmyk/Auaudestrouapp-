@@ -1,11 +1,4 @@
-@font-face {
-  font-family: "Nunito Variable";
-  font-style: normal;
-  font-weight: 200 1000;
-  font-display: swap;
-  src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2")
-    format("woff2");
-}
+@import "./font.css";
 * {
   box-sizing: border-box;
 }
@@ -1130,5 +1123,26 @@ dialog form .primary {
   }
   .ledger {
     padding: 12px;
+  }
+}
+.hero .meet {
+  font-size: 15px;
+  margin-top: 10px;
+  width: fit-content;
+  position: relative;
+  color: #006954;
+}
+.tags .demoTag {
+  font-size: 12px;
+  font-weight: 750;
+  margin: 0;
+  order: 2;
+}
+@media (max-width: 700px) {
+  .hero .meet {
+    font-size: 13px;
+  }
+  .tags .demoTag {
+    flex-basis: 100%;
   }
 }

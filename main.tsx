@@ -221,9 +221,7 @@ const empty = {
 function App() {
   const [d, set] = useState(() => {
       try {
-        const data = repository.load();
-        repository.save(data);
-        return data;
+        return repository.load();
       } catch {
         return seed();
       }
@@ -357,37 +355,43 @@ function App() {
   const filtered =
     q || tag || JSON.stringify(filters) !== JSON.stringify(empty);
   const words = norm(q).split(/\s+/);
-  const results = pros
-    .map((_, i) => i)
-    .filter((i) => {
-      const t = pros[i];
-      return (
-        live(i) &&
-        (saved
-          ? user.favorites.includes(i)
-          : (!tag || t.skills.includes(tag)) &&
-            (filters.bairro === "Todos" || filters.bairro === t.area) &&
-            price(i) <= ceiling(filters.preco) &&
-            rating(i) >= (parseFloat(filters.nota.replace(",", ".")) || 0) &&
-            t.years >= (parseInt(filters.experience) || 0) &&
-            ((!filters.date && filters.period === "Qualquer") ||
-              available(i).some(
-                (s) =>
-                  s.startsWith(filters.date) &&
-                  matchesPeriod(s, filters.period),
-              )) &&
-            words.every((w) => index[i].text.includes(w)))
-      );
-    })
-    .sort((a, b) =>
-      filters.order === "Menor preço"
-        ? price(a) - price(b)
-        : filters.order === "Melhor nota"
-          ? rating(b) - rating(a)
-          : filters.order === "Mais experiência"
-            ? pros[b].years - pros[a].years
-            : 0,
-    );
+  const maxPrice = ceiling(filters.preco),
+    minRating = parseFloat(filters.nota.replace(",", ".")) || 0,
+    minYears = parseInt(filters.experience) || 0;
+  const results =
+    page && !saved && page !== "mapa"
+      ? []
+      : pros
+          .map((_, i) => i)
+          .filter((i) => {
+            const t = pros[i];
+            return (
+              live(i) &&
+              (saved
+                ? user.favorites.includes(i)
+                : (!tag || t.skills.includes(tag)) &&
+                  (filters.bairro === "Todos" || filters.bairro === t.area) &&
+                  price(i) <= maxPrice &&
+                  rating(i) >= minRating &&
+                  t.years >= minYears &&
+                  ((!filters.date && filters.period === "Qualquer") ||
+                    available(i).some(
+                      (s) =>
+                        s.startsWith(filters.date) &&
+                        matchesPeriod(s, filters.period),
+                    )) &&
+                  words.every((w) => index[i].text.includes(w)))
+            );
+          })
+          .sort((a, b) =>
+            filters.order === "Menor preço"
+              ? price(a) - price(b)
+              : filters.order === "Melhor nota"
+                ? rating(b) - rating(a)
+                : filters.order === "Mais experiência"
+                  ? pros[b].years - pros[a].years
+                  : 0,
+          );
   const login = (
     <article>
       <h2>Entre para continuar</h2>
@@ -447,6 +451,7 @@ function App() {
           </button>
         </div>
         <div className="tags">
+          <small className="demoTag">Perfil fictício</small>
           {t.skills.map((s) => (
             <span key={s}>{s}</span>
           ))}
@@ -492,7 +497,10 @@ function App() {
                 <br />
                 <em>ideal para seu cão</em>
               </h1>
-              <p>Conecte-se com profissionais de Porto Alegre.</p>
+              <p>Explore a demonstração em Porto Alegre.</p>
+              <a className="meet" href="/conheca.html">
+                Conheça o app →
+              </a>
             </div>
             <div className="quick">
               <a href="#ideal">
@@ -1903,7 +1911,7 @@ function App() {
       </header>
       <main className="wrap" key={route} data-route={route}>
         <div className="beta">
-          1.2 BETA • Perfis fictícios • Assinaturas e agendamentos simulados
+          2.0 BETA • Perfis fictícios • Assinaturas e agendamentos simulados
         </div>
         {!page || saved ? (
           home()
@@ -1920,6 +1928,14 @@ function App() {
           <a href="#ajuda">
             <CircleHelp size={17} />
             Ajuda
+          </a>
+          <a href="/conheca.html">Divulgação e QR Code</a>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://wa.me/?text=Conhe%C3%A7a%20o%20AUAUDESTROU%202.0%20BETA%20em%20Porto%20Alegre%21%20Compare%20perfis%20fict%C3%ADcios%20de%20adestradores%20e%20simule%20uma%20aula%20gratuitamente.%20https%3A%2F%2Fauaudestrouapp.vercel.app%2F"
+          >
+            Compartilhar pelo WhatsApp
           </a>
           <a href="#planos">Planos</a>
           <a href="#anunciar">Anunciar</a>

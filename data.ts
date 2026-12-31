@@ -142,7 +142,11 @@ interface Repository {
 export const repository: Repository = {
   load() {
     const raw = localStorage.getItem("auau.poa.beta1");
-    if (!raw) return seed();
+    if (!raw) {
+      const initial = seed();
+      repository.save(initial);
+      return initial;
+    }
     const data: State = JSON.parse(raw);
     if (
       !data?.users?.[data.u] ||
@@ -165,22 +169,25 @@ export const repository: Repository = {
     )
       throw new Error("Dados locais inválidos");
     // Avance a agenda de exemplo sem repor horários removidos pelo profissional.
-    if (data.seedDate && data.seedDate < day()) {
-      const until = day(8);
-      data.pros.slice(0, 30).forEach((t) => {
-        for (let j = 1; j <= 8; j++) {
-          const date = day(j);
-          const oldLimit = new Date(data.seedDate + "T00:00:00Z");
-          oldLimit.setUTCDate(oldLimit.getUTCDate() + 8);
-          if (date > oldLimit.toISOString().slice(0, 10) && date <= until) {
-            const slot = date + (j % 2 ? " 09:00" : " 15:00");
-            if (!t.slots.includes(slot)) t.slots.push(slot);
-          }
-        }
-        t.slots = t.slots.filter((s) => s.slice(0, 10) >= day());
-      });
+    const today = day();
+    if (data.seedDate && data.seedDate < today) {
+      const limit = new Date(data.seedDate + "T00:00:00Z");
+      limit.setUTCDate(limit.getUTCDate() + 8);
+      const last = limit.toISOString().slice(0, 10);
+      const newSlots = Array.from(
+        { length: 8 },
+        (_, j) => day(j + 1) + (j % 2 ? " 15:00" : " 09:00"),
+      ).filter((slot) => slot.slice(0, 10) > last);
+      for (const t of data.pros.slice(0, 30)) {
+        t.slots = t.slots.filter((s) => s.slice(0, 10) >= today);
+        for (const slot of newSlots)
+          if (!t.slots.includes(slot)) t.slots.push(slot);
+      }
     }
-    data.seedDate = day();
+    if (data.seedDate !== today) {
+      data.seedDate = today;
+      repository.save(data);
+    }
     return data;
   },
   save(data) {
